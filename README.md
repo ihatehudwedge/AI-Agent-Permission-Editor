@@ -1,6 +1,6 @@
 # AI 권한 설정 편집기
 
-`index.html`을 Edge나 Chrome에서 열어 쓴다. 설치와 인터넷 연결이 필요 없다.
+`permission-set.html`을 Edge나 Chrome에서 열어 쓴다. 설치와 인터넷 연결이 필요 없다.
 
 1. 불러오기로 `~/.claude/settings.json`과 `~/.codex/config.toml`을 고른다.
 2. 공통 권한에서 폴더, 명령, 웹 도메인을 정한다. 세부 항목은 Claude Code와 Codex 화면에서 정한다.
