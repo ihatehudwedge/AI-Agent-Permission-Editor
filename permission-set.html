@@ -1,0 +1,3024 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>AI 권한 설정 편집기</title>
+<style>
+:root
+{
+	--font: Pretendard, "맑은 고딕", "Malgun Gothic", sans-serif;
+	--code: Consolas, "맑은 고딕", monospace;
+	--ink: #14181F;
+	--body: #4A5160;
+	--label: #666D7A;
+	--faint: #737A86;
+	--rule: #DDE1E6;
+	--bg: #FFFFFF;
+	--accent: #0B6B63;
+	--error: #B3261E;
+	--s1: 4px;
+	--s2: 8px;
+	--s3: 12px;
+	--s4: 16px;
+	--s5: 24px;
+	--s6: 32px;
+	--radius: 4px;
+}
+*
+{
+	box-sizing: border-box;
+}
+body
+{
+	margin: 0;
+	background: var(--bg);
+	color: var(--body);
+	font: 14px/1.5 var(--font);
+	word-break: keep-all;
+}
+h1, h2, h3, p
+{
+	margin: 0;
+}
+h1, h2, h3
+{
+	color: var(--ink);
+}
+h1
+{
+	font-size: 24px;
+}
+h2
+{
+	font-size: 18px;
+}
+h3
+{
+	font-size: 16px;
+}
+header
+{
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--s3);
+	align-items: center;
+	justify-content: space-between;
+	padding: var(--s4) var(--s6);
+	background: var(--bg);
+	border-bottom: 2px solid var(--ink);
+}
+.actions
+{
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--s2);
+	align-items: center;
+}
+.layout
+{
+	display: grid;
+	grid-template-columns: 200px minmax(0, 1fr);
+	max-width: 1280px;
+}
+nav
+{
+	position: sticky;
+	top: 80px;
+	align-self: start;
+	padding: var(--s5) var(--s4) var(--s5) var(--s6);
+}
+nav button
+{
+	display: block;
+	width: 100%;
+	padding: var(--s2) var(--s3);
+	border: 0;
+	border-left: 2px solid transparent;
+	border-radius: 0;
+	text-align: left;
+	color: var(--label);
+}
+nav button[aria-current="page"]
+{
+	border-left-color: var(--ink);
+	color: var(--ink);
+	font-weight: 700;
+}
+main
+{
+	padding: var(--s5) var(--s6) 64px;
+}
+section
+{
+	margin-bottom: var(--s6);
+}
+section > p, .lead
+{
+	margin: var(--s1) 0 var(--s3);
+	color: var(--label);
+	font-size: 13px;
+}
+button, input, select, textarea
+{
+	font: inherit;
+	color: var(--ink);
+	background: var(--bg);
+	border: 1px solid var(--faint);
+	border-radius: var(--radius);
+	padding: var(--s1) var(--s2);
+	min-height: 32px;
+	max-width: 100%;
+}
+button
+{
+	cursor: pointer;
+	padding: var(--s1) var(--s3);
+	white-space: nowrap;
+}
+button:disabled, select:disabled
+{
+	color: var(--faint);
+	border-color: var(--rule);
+	cursor: default;
+}
+button.primary
+{
+	background: var(--accent);
+	border-color: var(--accent);
+	color: var(--bg);
+	font-weight: 700;
+}
+button.plain
+{
+	border-color: transparent;
+	color: var(--label);
+}
+button.plain:hover
+{
+	color: var(--ink);
+	text-decoration: underline;
+}
+:focus-visible
+{
+	outline: 2px solid var(--ink);
+	outline-offset: 2px;
+}
+.scroll
+{
+	overflow-x: auto;
+}
+table
+{
+	width: 100%;
+	border-collapse: collapse;
+}
+th
+{
+	text-align: left;
+	font-size: 12px;
+	color: var(--label);
+	padding: var(--s2) var(--s2) var(--s2) 0;
+	border-bottom: 1px solid var(--faint);
+}
+td
+{
+	padding: var(--s1) var(--s2) var(--s1) 0;
+	border-bottom: 1px solid var(--rule);
+	vertical-align: middle;
+}
+td:last-child
+{
+	width: 1px;
+	padding-right: 0;
+}
+td select
+{
+	width: 100%;
+	min-width: 136px;
+}
+.level
+{
+	width: 184px;
+}
+.name
+{
+	font-family: var(--code);
+	color: var(--ink);
+	overflow-wrap: anywhere;
+	min-width: 160px;
+}
+.name input
+{
+	width: 100%;
+}
+input.code, textarea
+{
+	font-family: var(--code);
+}
+form
+{
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--s2);
+	align-items: end;
+	margin-top: var(--s3);
+}
+form label
+{
+	display: grid;
+	gap: var(--s1);
+	font-size: 12px;
+	color: var(--label);
+}
+form label.grow
+{
+	flex: 1 1 240px;
+}
+form input, form select
+{
+	font-size: 14px;
+}
+.message
+{
+	flex-basis: 100%;
+}
+.error
+{
+	color: var(--error);
+	font-size: 13px;
+	white-space: pre-line;
+}
+.setting
+{
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 280px;
+	gap: var(--s4);
+	align-items: center;
+	padding: var(--s2) 0;
+	border-bottom: 1px solid var(--rule);
+}
+.setting strong
+{
+	display: block;
+	color: var(--ink);
+}
+.setting span
+{
+	display: block;
+	font-size: 13px;
+	color: var(--label);
+}
+.setting code
+{
+	font-size: 12px;
+	color: var(--faint);
+	overflow-wrap: anywhere;
+}
+.setting > :last-child
+{
+	width: 100%;
+}
+.setting textarea
+{
+	min-height: 64px;
+	resize: vertical;
+}
+details
+{
+	margin-bottom: var(--s4);
+	border-bottom: 1px solid var(--rule);
+	padding-bottom: var(--s4);
+}
+summary
+{
+	cursor: pointer;
+	color: var(--ink);
+	font-size: 16px;
+	font-weight: 700;
+	padding: var(--s2) 0;
+}
+.empty
+{
+	padding: var(--s4) 0;
+	color: var(--label);
+	border-bottom: 1px solid var(--rule);
+}
+.tabs
+{
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--s4);
+	border-bottom: 1px solid var(--rule);
+	margin: var(--s4) 0 var(--s5);
+}
+.tabs button
+{
+	border: 0;
+	border-bottom: 2px solid transparent;
+	border-radius: 0;
+	color: var(--label);
+	padding: var(--s2) 0;
+}
+.tabs button[aria-pressed="true"]
+{
+	border-bottom-color: var(--ink);
+	color: var(--ink);
+	font-weight: 700;
+}
+pre
+{
+	margin: var(--s3) 0;
+	padding: var(--s3);
+	border: 1px solid var(--rule);
+	border-radius: var(--radius);
+	max-height: 360px;
+	overflow: auto;
+	font: 13px/1.5 var(--code);
+	white-space: pre;
+}
+pre.wrap
+{
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+pre .add
+{
+	color: var(--ink);
+	font-weight: 700;
+}
+pre .del
+{
+	color: var(--label);
+	text-decoration: line-through;
+}
+pre .same
+{
+	color: var(--faint);
+}
+#raw_text
+{
+	width: 100%;
+	min-height: 360px;
+	font-size: 13px;
+	white-space: pre;
+	margin: var(--s3) 0;
+}
+ul
+{
+	margin: var(--s2) 0;
+	padding-left: var(--s4);
+}
+#status
+{
+	font-size: 13px;
+	color: var(--label);
+}
+#notice:empty
+{
+	display: none;
+}
+#notice
+{
+	flex-basis: 100%;
+}
+body.dragging main
+{
+	outline: 2px dashed var(--ink);
+	outline-offset: -8px;
+}
+@media (max-width: 860px)
+{
+	.layout
+	{
+		grid-template-columns: minmax(0, 1fr);
+	}
+	header, main
+	{
+		padding-left: var(--s4);
+		padding-right: var(--s4);
+	}
+	nav
+	{
+		position: static;
+		display: flex;
+		flex-wrap: wrap;
+		padding: var(--s2) var(--s4) 0;
+	}
+	nav button
+	{
+		width: auto;
+	}
+	.setting
+	{
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--s2);
+	}
+}
+</style>
+</head>
+<body>
+<header>
+	<div>
+		<h1>AI 권한 설정 편집기</h1>
+		<div id="status" role="status"></div>
+	</div>
+	<div class="actions" id="actions"></div>
+	<div id="notice" role="alert"></div>
+</header>
+<div class="layout">
+	<nav id="nav" aria-label="화면"></nav>
+	<main id="main"></main>
+</div>
+<input type="file" id="picker" multiple accept=".json,.toml,.rules" hidden>
+<script>
+"use strict";
+
+const MAX_FILE_SIZE = 2 * 1024 * 1024;
+const MAX_HISTORY = 100;
+const MAX_DIFF_CELLS = 4000000;
+const DECISIONS = [["allow", "허용"], ["ask", "확인"], ["deny", "차단"]];
+const DECISION_WORDS = Object.fromEntries(DECISIONS);
+const CODEX_DECISIONS = {allow: "allow", ask: "prompt", deny: "forbidden"};
+const CODEX_DECISION_LEVELS = {allow: "allow", prompt: "ask", forbidden: "deny"};
+const CODEX_ACCESS = [["read", "읽기"], ["write", "쓰기"], ["deny", "차단"]];
+const CLAUDE_FOLDER_LEVELS = [["read", "읽기, 수정은 확인"], ["read_only", "읽기만"], ["write", "쓰기"], ["deny", "차단"]];
+const SPECIAL_PATHS = [":root", ":minimal", ":workspace_roots", ":tmpdir", ":slash_tmp"];
+const BUILTIN_PROFILES = [[":read-only", "읽기 전용"], [":workspace", "작업 폴더 쓰기"], [":danger-full-access", "제한 없음"]];
+const NEW_PROFILE_NAME = "path_allowlist";
+const SHELL_TOOLS = ["Bash", "PowerShell"];
+const KNOWN_TOOLS = ["Bash", "PowerShell", "Read", "Edit", "Write", "NotebookEdit", "Glob", "Grep", "WebFetch", "WebSearch", "Agent", "Skill", "Cd", "Monitor", "ReadMcpResourceTool", "Artifact", "ExitPlanMode", "EnterPlanMode", "EnterWorktree", "ExitWorktree", "AskUserQuestion", "Task", "TaskStop", "TaskOutput", "TodoWrite", "ToolSearch", "SendMessage", "KillShell", "BashOutput", "MultiEdit", "LSP", "CronCreate", "CronDelete", "CronList", "SlashCommand"];
+const RULE_TOOLS = [
+	["Bash", "git status *"],
+	["PowerShell", "Get-ChildItem *"],
+	["Read", "//**/.env"],
+	["Edit", "//d/Lab/**"],
+	["WebFetch", "domain:example.com"],
+	["WebSearch", ""],
+	["Agent", "Explore"],
+	["Skill", "skill-name"],
+	["MCP", "server__tool"]
+];
+const FILE_INFO = {
+	claude: {title: "settings.json", stem: "settings", extension: ".json", target: "$HOME\\.claude\\settings.json"},
+	codex: {title: "config.toml", stem: "config", extension: ".toml", target: "$HOME\\.codex\\config.toml"},
+	rules: {title: "default.rules", stem: "default", extension: ".rules", target: "$HOME\\.codex\\rules\\default.rules"}
+};
+const CLAUDE_SCOPES = [
+	["user", "사용자 전체"],
+	["project", "프로젝트 공유"],
+	["local", "프로젝트 개인용"]
+];
+const CLAUDE_TARGETS = {
+	user: "$HOME\\.claude\\settings.json",
+	project: ".\\.claude\\settings.json",
+	local: ".\\.claude\\settings.local.json"
+};
+const VIEWS = [["common", "공통 권한"], ["claude", "Claude Code"], ["codex", "Codex"], ["output", "출력"]];
+const ON_OFF = [[true, "켬"], [false, "끔"]];
+
+const CLAUDE_GROUPS = [
+	{
+		id: "claude_mode", title: "승인 방식", open: true, settings: [
+			{path: ["permissions", "defaultMode"], label: "기본 모드", help: "세션을 시작할 때의 승인 방식", options: [["default", "매번 확인"], ["acceptEdits", "파일 수정 자동 승인"], ["plan", "계획만 세움"], ["auto", "자동 검사 후 진행"], ["dontAsk", "허용한 것만 실행"], ["bypassPermissions", "확인 없이 모두 실행"]]},
+			{path: ["permissions", "blockReadsOutsideWorkingDirectories"], label: "작업 폴더 밖 읽기 막기", options: ON_OFF},
+			{path: ["permissions", "blockWritesOutsideWorkingDirectories"], label: "작업 폴더 밖 쓰기 막기", options: ON_OFF},
+			{path: ["permissions", "denyInsteadOfPrompting"], label: "확인 대신 거부", help: "물어볼 상황이면 묻지 않고 거부. 사용자 전체 설정에서만 동작", options: ON_OFF},
+			{path: ["permissions", "disableBypassPermissionsMode"], label: "모두 실행 모드 금지", options: [["disable", "금지"]]},
+			{path: ["permissions", "disableAutoMode"], label: "자동 모드 금지", options: [["disable", "금지"]]}
+		]
+	},
+	{
+		id: "claude_sandbox", title: "샌드박스", note: "macOS, Linux, WSL2의 Bash에만 적용됩니다. Windows에서 바로 실행하면 동작하지 않습니다.", settings: [
+			{path: ["sandbox", "enabled"], label: "샌드박스 사용", options: ON_OFF},
+			{path: ["sandbox", "autoAllowBashIfSandboxed"], label: "샌드박스 안의 Bash 자동 허용", options: ON_OFF},
+			{path: ["sandbox", "filesystem", "allowWrite"], label: "쓰기 허용 경로", help: "한 줄에 하나", type: "list"},
+			{path: ["sandbox", "filesystem", "denyWrite"], label: "쓰기 차단 경로", help: "한 줄에 하나", type: "list"},
+			{path: ["sandbox", "filesystem", "denyRead"], label: "읽기 차단 경로", help: "한 줄에 하나", type: "list"},
+			{path: ["sandbox", "network", "allowedDomains"], label: "접속 허용 도메인", help: "한 줄에 하나", type: "list"},
+			{path: ["sandbox", "network", "deniedDomains"], label: "접속 차단 도메인", help: "한 줄에 하나", type: "list"}
+		]
+	},
+	{
+		id: "claude_general", title: "일반", settings: [
+			{path: ["model"], label: "모델", type: "text"},
+			{path: ["effortLevel"], label: "추론 강도", options: [["low", "낮음"], ["medium", "보통"], ["high", "높음"], ["xhigh", "매우 높음"]]},
+			{path: ["language"], label: "응답 언어", type: "text"},
+			{path: ["cleanupPeriodDays"], label: "대화 기록 보관 일수", type: "number"},
+			{path: ["enableAllProjectMcpServers"], label: "프로젝트 MCP 서버 모두 승인", options: ON_OFF}
+		]
+	}
+];
+
+const CODEX_GENERAL = {
+	id: "codex_general", title: "일반", settings: [
+		{path: ["model"], label: "모델", type: "text"},
+		{path: ["model_reasoning_effort"], label: "추론 강도", help: "모델에 따라 쓸 수 있는 값이 다름", options: [["low", "낮음"], ["medium", "보통"], ["high", "높음"], ["xhigh", "매우 높음"], ["max", "최대"], ["ultra", "울트라"]]},
+		{path: ["web_search"], label: "웹 검색", options: [["disabled", "사용 안 함"], ["cached", "저장된 결과만"], ["indexed", "색인된 결과"], ["live", "실시간"]]},
+		{path: ["windows", "sandbox"], label: "Windows 샌드박스 방식", options: [["mxc", "mxc"], ["elevated", "elevated"], ["unelevated", "unelevated"]]}
+	]
+};
+
+const GRANULAR_FIELDS = [
+	["sandbox_approval", "샌드박스 밖 실행 확인"],
+	["rules", "명령 규칙 확인"],
+	["mcp_elicitations", "MCP 입력 요청"],
+	["request_permissions", "권한 추가 요청"],
+	["skill_approval", "스킬 실행 확인"]
+];
+
+class TomlRaw
+{
+	constructor(raw)
+	{
+		this.raw = raw;
+	}
+}
+
+function is_table(value)
+{
+	return value !== null && typeof value === "object" && !Array.isArray(value) && !(value instanceof TomlRaw);
+}
+
+function clone_value(value)
+{
+	if (Array.isArray(value))
+	{
+		return value.map(clone_value);
+	}
+	if (is_table(value))
+	{
+		const copy = Object.create(null);
+		for (const key of Object.keys(value))
+		{
+			copy[key] = clone_value(value[key]);
+		}
+		return copy;
+	}
+	return value;
+}
+
+function is_equal(left, right)
+{
+	if (left instanceof TomlRaw && right instanceof TomlRaw)
+	{
+		return left.raw === right.raw;
+	}
+	if (Array.isArray(left) && Array.isArray(right))
+	{
+		return left.length === right.length && left.every((item, index) => is_equal(item, right[index]));
+	}
+	if (is_table(left) && is_table(right))
+	{
+		const keys = Object.keys(left);
+		return keys.length === Object.keys(right).length && keys.every((key) => key in right && is_equal(left[key], right[key]));
+	}
+	return left === right;
+}
+
+function remove_empty_tables(value)
+{
+	if (!is_table(value))
+	{
+		return value;
+	}
+	const copy = Object.create(null);
+	for (const key of Object.keys(value))
+	{
+		const child = remove_empty_tables(value[key]);
+		if (!is_table(child) || Object.keys(child).length > 0)
+		{
+			copy[key] = child;
+		}
+	}
+	return copy;
+}
+
+function get_path(data, path)
+{
+	let node = data;
+	for (const key of path)
+	{
+		if (!is_table(node) || !(key in node))
+		{
+			return undefined;
+		}
+		node = node[key];
+	}
+	return node;
+}
+
+function set_path(data, path, value)
+{
+	let node = data;
+	for (const key of path.slice(0, -1))
+	{
+		if (!(key in node))
+		{
+			if (value === undefined)
+			{
+				return;
+			}
+			node[key] = Object.create(null);
+		}
+		if (!is_table(node[key]))
+		{
+			throw new Error(path.join(".") + " 값을 바꿀 수 없습니다. " + key + " 항목의 형식이 예상과 다릅니다. 출력 화면의 원문에서 고쳐 주세요.");
+		}
+		node = node[key];
+	}
+	const last = path[path.length - 1];
+	if (value === undefined)
+	{
+		delete node[last];
+	}
+	else
+	{
+		node[last] = value;
+	}
+}
+
+class TomlParser
+{
+	constructor(text)
+	{
+		this.text = text;
+		this.pos = 0;
+		this.items = [];
+		this.root = Object.create(null);
+		this.explicit = new WeakSet();
+		this.dotted = new WeakSet();
+		this.sealed = new WeakSet();
+		this.table_arrays = new WeakSet();
+	}
+
+	throw_error(message, position = this.pos)
+	{
+		const line = this.text.slice(0, position).split("\n").length;
+		throw new Error(line + "번째 줄: " + message);
+	}
+
+	_skip_blank()
+	{
+		while (this.text[this.pos] === " " || this.text[this.pos] === "\t")
+		{
+			this.pos += 1;
+		}
+	}
+
+	_skip_comment()
+	{
+		if (this.text[this.pos] === "#")
+		{
+			while (this.pos < this.text.length && this.text[this.pos] !== "\n")
+			{
+				this.pos += 1;
+			}
+		}
+	}
+
+	_skip_space()
+	{
+		while (this.pos < this.text.length)
+		{
+			this._skip_blank();
+			this._skip_comment();
+			if (this.text[this.pos] === "\n" || (this.text[this.pos] === "\r" && this.text[this.pos + 1] === "\n"))
+			{
+				this.pos += 1;
+				continue;
+			}
+			return;
+		}
+	}
+
+	_finish_line()
+	{
+		this._skip_blank();
+		this._skip_comment();
+		if (this.text[this.pos] === "\r" && this.text[this.pos + 1] === "\n")
+		{
+			this.pos += 1;
+		}
+		if (this.pos < this.text.length)
+		{
+			if (this.text[this.pos] !== "\n")
+			{
+				this.throw_error("값 뒤에 알 수 없는 글자가 있습니다.");
+			}
+			this.pos += 1;
+		}
+	}
+
+	_parse_key()
+	{
+		const keys = [];
+		while (true)
+		{
+			this._skip_blank();
+			const quote = this.text[this.pos];
+			if (quote === "\"" || quote === "'")
+			{
+				if (this.text.startsWith(quote.repeat(3), this.pos))
+				{
+					this.throw_error("키에는 여러 줄 문자열을 쓸 수 없습니다.");
+				}
+				keys.push(this._parse_string());
+			}
+			else
+			{
+				const match = /^[A-Za-z0-9_-]+/.exec(this.text.slice(this.pos, this.pos + 512));
+				if (!match)
+				{
+					this.throw_error("키를 읽을 수 없습니다.");
+				}
+				keys.push(match[0]);
+				this.pos += match[0].length;
+			}
+			this._skip_blank();
+			if (this.text[this.pos] !== ".")
+			{
+				return keys;
+			}
+			this.pos += 1;
+		}
+	}
+
+	_parse_string()
+	{
+		const start = this.pos;
+		const quote = this.text[this.pos];
+		const is_long = this.text.startsWith(quote.repeat(3), this.pos);
+		this.pos += is_long ? 3 : 1;
+		if (is_long)
+		{
+			if (this.text.startsWith("\r\n", this.pos))
+			{
+				this.pos += 2;
+			}
+			else if (this.text[this.pos] === "\n")
+			{
+				this.pos += 1;
+			}
+		}
+		let result = "";
+		while (this.pos < this.text.length)
+		{
+			const char = this.text[this.pos];
+			if (is_long && this.text.startsWith(quote.repeat(3), this.pos))
+			{
+				let count = 3;
+				while (count < 5 && this.text[this.pos + count] === quote)
+				{
+					count += 1;
+				}
+				this.pos += count;
+				return result + quote.repeat(count - 3);
+			}
+			if (!is_long && char === quote)
+			{
+				this.pos += 1;
+				return result;
+			}
+			if (!is_long && char === "\n")
+			{
+				break;
+			}
+			if (char === "\\" && quote === "\"")
+			{
+				result += this._parse_escape(is_long);
+				continue;
+			}
+			result += char;
+			this.pos += 1;
+		}
+		this.throw_error("문자열이 닫히지 않았습니다.", start);
+	}
+
+	_parse_escape(is_long)
+	{
+		const rest = this.text.slice(this.pos + 1);
+		const folded = is_long ? /^[ \t]*\r?\n[ \t\r\n]*/.exec(rest) : null;
+		if (folded)
+		{
+			this.pos += 1 + folded[0].length;
+			return "";
+		}
+		const simple = {b: "\b", t: "\t", n: "\n", f: "\f", r: "\r", e: "\x1b", "\"": "\"", "\\": "\\"};
+		if (rest[0] in simple)
+		{
+			this.pos += 2;
+			return simple[rest[0]];
+		}
+		const unicode = /^(?:x([0-9a-fA-F]{2})|u([0-9a-fA-F]{4})|U([0-9a-fA-F]{8}))/.exec(rest);
+		const code = unicode ? parseInt(unicode[1] || unicode[2] || unicode[3], 16) : -1;
+		if (code < 0 || code > 0x10ffff)
+		{
+			this.throw_error("문자열 안의 \\ 표기가 잘못되었습니다. Windows 경로는 작은따옴표로 감싸 주세요.");
+		}
+		this.pos += 1 + unicode[0].length;
+		return String.fromCodePoint(code);
+	}
+
+	parse_value()
+	{
+		const char = this.text[this.pos];
+		if (char === "\"" || char === "'")
+		{
+			return this._parse_string();
+		}
+		if (char === "[")
+		{
+			return this._parse_array();
+		}
+		if (char === "{")
+		{
+			return this._parse_inline_table();
+		}
+		const match = /^(?:\d{4}-\d{2}-\d{2}(?:[Tt ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:[Zz]|[+-]\d{2}:\d{2})?)?|[^\s,\]}#]+)/.exec(this.text.slice(this.pos, this.pos + 512));
+		if (!match)
+		{
+			this.throw_error("값이 없습니다.");
+		}
+		const token = match[0];
+		const start = this.pos;
+		this.pos += token.length;
+		if (token === "true" || token === "false")
+		{
+			return token === "true";
+		}
+		if (/^(?:0|-?[1-9]\d*)$/.test(token) && Number.isSafeInteger(Number(token)))
+		{
+			return Number(token);
+		}
+		const is_number = /^[+-]?(?:0|[1-9](?:_?\d)*)(?:\.\d(?:_?\d)*)?(?:[eE][+-]?\d(?:_?\d)*)?$/.test(token);
+		const is_special = /^(?:0x[0-9a-fA-F](?:_?[0-9a-fA-F])*|0o[0-7](?:_?[0-7])*|0b[01](?:_?[01])*|[+-]?(?:inf|nan))$/.test(token);
+		const is_date = /^(?:\d{4}-\d{2}-\d{2}(?:[Tt ].*)?|\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)$/.test(token);
+		if (is_number || is_special || is_date)
+		{
+			return new TomlRaw(token);
+		}
+		this.throw_error("값을 읽을 수 없습니다: " + token.slice(0, 40), start);
+	}
+
+	_parse_array()
+	{
+		const start = this.pos;
+		const result = [];
+		this.pos += 1;
+		while (true)
+		{
+			this._skip_space();
+			if (this.text[this.pos] === "]")
+			{
+				this.pos += 1;
+				return result;
+			}
+			if (this.pos >= this.text.length)
+			{
+				this.throw_error("배열이 닫히지 않았습니다.", start);
+			}
+			result.push(this.parse_value());
+			this._skip_space();
+			if (this.text[this.pos] === ",")
+			{
+				this.pos += 1;
+			}
+			else if (this.text[this.pos] !== "]")
+			{
+				this.throw_error("배열 항목 사이에 쉼표가 필요합니다.");
+			}
+		}
+	}
+
+	_parse_inline_table()
+	{
+		const start = this.pos;
+		const result = Object.create(null);
+		this.pos += 1;
+		while (true)
+		{
+			this._skip_space();
+			if (this.text[this.pos] === "}")
+			{
+				this.pos += 1;
+				this._seal_table(result);
+				return result;
+			}
+			if (this.pos >= this.text.length)
+			{
+				this.throw_error("중괄호가 닫히지 않았습니다.", start);
+			}
+			const keys = this._parse_key();
+			this._read_equals();
+			this._assign_value(result, keys, this.parse_value());
+			this._skip_space();
+			if (this.text[this.pos] === ",")
+			{
+				this.pos += 1;
+			}
+			else if (this.text[this.pos] !== "}")
+			{
+				this.throw_error("중괄호 안의 항목 사이에 쉼표가 필요합니다.");
+			}
+		}
+	}
+
+	_seal_table(table)
+	{
+		this.sealed.add(table);
+		for (const key of Object.keys(table))
+		{
+			if (is_table(table[key]))
+			{
+				this._seal_table(table[key]);
+			}
+		}
+	}
+
+	_read_equals()
+	{
+		this._skip_blank();
+		if (this.text[this.pos] !== "=")
+		{
+			this.throw_error("= 기호가 필요합니다.");
+		}
+		this.pos += 1;
+		this._skip_blank();
+	}
+
+	_assign_value(table, keys, value)
+	{
+		let node = table;
+		for (const key of keys.slice(0, -1))
+		{
+			if (!(key in node))
+			{
+				node[key] = Object.create(null);
+				this.dotted.add(node[key]);
+			}
+			node = node[key];
+			if (!is_table(node) || this.sealed.has(node) || this.explicit.has(node))
+			{
+				this.throw_error("이미 정의된 항목입니다: " + keys.join("."));
+			}
+		}
+		const last = keys[keys.length - 1];
+		if (last in node)
+		{
+			this.throw_error("같은 키가 두 번 나옵니다: " + keys.join("."));
+		}
+		node[last] = value;
+	}
+
+	_open_table(keys, is_array)
+	{
+		let node = this.root;
+		const path = [];
+		for (const key of keys.slice(0, -1))
+		{
+			if (!(key in node))
+			{
+				node[key] = Object.create(null);
+			}
+			node = node[key];
+			path.push(key);
+			if (Array.isArray(node) && this.table_arrays.has(node))
+			{
+				path.push(node.length - 1);
+				node = node[node.length - 1];
+			}
+			if (!is_table(node) || this.sealed.has(node))
+			{
+				this.throw_error("테이블을 만들 수 없습니다: " + keys.join("."));
+			}
+		}
+		const last = keys[keys.length - 1];
+		path.push(last);
+		if (is_array)
+		{
+			if (!(last in node))
+			{
+				node[last] = [];
+				this.table_arrays.add(node[last]);
+			}
+			if (!Array.isArray(node[last]) || !this.table_arrays.has(node[last]))
+			{
+				this.throw_error("이미 다른 형식으로 정의된 항목입니다: " + keys.join("."));
+			}
+			const entry = Object.create(null);
+			node[last].push(entry);
+			path.push(node[last].length - 1);
+			return {table: entry, path};
+		}
+		if (!(last in node))
+		{
+			node[last] = Object.create(null);
+		}
+		const table = node[last];
+		if (!is_table(table) || this.explicit.has(table) || this.dotted.has(table) || this.sealed.has(table))
+		{
+			this.throw_error("같은 테이블이 두 번 나옵니다: " + keys.join("."));
+		}
+		this.explicit.add(table);
+		return {table, path};
+	}
+
+	parse_document()
+	{
+		let current = {table: this.root, path: []};
+		while (true)
+		{
+			this._skip_space();
+			if (this.pos >= this.text.length)
+			{
+				return this;
+			}
+			const start = this.text.lastIndexOf("\n", this.pos - 1) + 1;
+			if (this.text[this.pos] === "[")
+			{
+				const is_array = this.text[this.pos + 1] === "[";
+				this.pos += is_array ? 2 : 1;
+				const keys = this._parse_key();
+				if (!this.text.startsWith(is_array ? "]]" : "]", this.pos))
+				{
+					this.throw_error("테이블 이름의 대괄호가 닫히지 않았습니다.");
+				}
+				this.pos += is_array ? 2 : 1;
+				current = this._open_table(keys, is_array);
+				this._finish_line();
+				this.items.push({kind: "header", path: current.path, start, end: this.pos});
+			}
+			else
+			{
+				const keys = this._parse_key();
+				this._read_equals();
+				const value_start = this.pos;
+				const value = this.parse_value();
+				const value_end = this.pos;
+				this._assign_value(current.table, keys, value);
+				this._finish_line();
+				this.items.push({kind: "pair", path: current.path.concat(keys), header: current.path, start, end: this.pos, value_start, value_end});
+			}
+		}
+	}
+}
+
+function format_toml_string(text)
+{
+	if (text.includes("\\") && !/['\u0000-\u0008\u000a-\u001f\u007f]/.test(text))
+	{
+		return "'" + text + "'";
+	}
+	return JSON.stringify(text).replace(/\u007f/g, "\\u007f");
+}
+
+function format_toml_key(key)
+{
+	return /^[A-Za-z0-9_-]+$/.test(key) ? key : format_toml_string(key);
+}
+
+function format_toml_path(path)
+{
+	return path.map(format_toml_key).join(".");
+}
+
+function format_toml_value(value)
+{
+	if (value instanceof TomlRaw)
+	{
+		return value.raw;
+	}
+	if (typeof value === "string")
+	{
+		return format_toml_string(value);
+	}
+	if (Array.isArray(value))
+	{
+		return "[" + value.map(format_toml_value).join(", ") + "]";
+	}
+	if (is_table(value))
+	{
+		const pairs = Object.keys(value).map((key) => format_toml_key(key) + " = " + format_toml_value(value[key]));
+		return pairs.length ? "{ " + pairs.join(", ") + " }" : "{}";
+	}
+	return String(value);
+}
+
+function starts_with_path(path, prefix)
+{
+	return path.length >= prefix.length && prefix.every((key, index) => path[index] === key);
+}
+
+class TomlPatcher
+{
+	constructor(text, data)
+	{
+		this.text = text;
+		this.data = data;
+		this.line_end = text.includes("\r\n") ? "\r\n" : "\n";
+	}
+
+	apply_changes(before, after, path = [])
+	{
+		for (const key of Object.keys(before))
+		{
+			if (!(key in after))
+			{
+				this._delete_path(path.concat(key));
+			}
+		}
+		for (const key of Object.keys(after))
+		{
+			const child = path.concat(key);
+			if (!(key in before))
+			{
+				this._add_path(child, after[key]);
+			}
+			else if (is_table(before[key]) && is_table(after[key]))
+			{
+				this.apply_changes(before[key], after[key], child);
+			}
+			else if (!is_equal(before[key], after[key]))
+			{
+				this._replace_path(child, after[key]);
+			}
+		}
+		return this.text;
+	}
+
+	_read_items()
+	{
+		return new TomlParser(this.text).parse_document().items;
+	}
+
+	_splice(start, end, text)
+	{
+		this.text = this.text.slice(0, start) + text + this.text.slice(end);
+	}
+
+	_rewrite_inline(items, path)
+	{
+		const owner = items.find((item) => item.kind === "pair" && item.path.length < path.length && starts_with_path(path, item.path));
+		if (!owner)
+		{
+			return false;
+		}
+		this._splice(owner.value_start, owner.value_end, format_toml_value(get_path(this.data, owner.path)));
+		return true;
+	}
+
+	_replace_path(path, value)
+	{
+		const items = this._read_items();
+		const exact = items.find((item) => item.kind === "pair" && item.path.length === path.length && starts_with_path(item.path, path));
+		if (exact)
+		{
+			this._splice(exact.value_start, exact.value_end, format_toml_value(value));
+			return;
+		}
+		if (!this._rewrite_inline(items, path))
+		{
+			this._delete_path(path);
+			this._add_path(path, value);
+		}
+	}
+
+	_delete_path(path)
+	{
+		const items = this._read_items();
+		if (this._rewrite_inline(items, path))
+		{
+			return;
+		}
+		for (const item of items.filter((entry) => starts_with_path(entry.path, path)).reverse())
+		{
+			this._splice(item.start, item.end, "");
+		}
+	}
+
+	_insert_line(position, line)
+	{
+		const needs_break = position > 0 && this.text[position - 1] !== "\n";
+		this._splice(position, position, (needs_break ? this.line_end : "") + line + this.line_end);
+	}
+
+	_append_header(path)
+	{
+		const gap = this.text.trim() === "" ? "" : this.line_end;
+		this._insert_line(this.text.length, gap + "[" + format_toml_path(path) + "]");
+	}
+
+	_add_path(path, value)
+	{
+		const items = this._read_items();
+		if (this._rewrite_inline(items, path))
+		{
+			return;
+		}
+		if (is_table(value))
+		{
+			const keys = Object.keys(value);
+			const scalars = keys.filter((key) => !is_table(value[key]));
+			const tables = keys.filter((key) => is_table(value[key]));
+			for (const key of scalars.concat(tables))
+			{
+				this._add_path(path.concat(key), value[key]);
+			}
+			return;
+		}
+		const parent = path.slice(0, -1);
+		const header_index = items.findIndex((item) => item.kind === "header" && item.path.length === parent.length && starts_with_path(item.path, parent));
+		const line = " = " + format_toml_value(value);
+		if (header_index >= 0)
+		{
+			let last = header_index;
+			while (last + 1 < items.length && items[last + 1].kind === "pair")
+			{
+				last += 1;
+			}
+			this._insert_line(items[last].end, format_toml_key(path[path.length - 1]) + line);
+			return;
+		}
+		const siblings = items.filter((item) => item.kind === "pair" && item.header.length <= parent.length && item.path.length > parent.length && starts_with_path(item.path, parent));
+		if (siblings.length > 0)
+		{
+			const sibling = siblings[siblings.length - 1];
+			this._insert_line(sibling.end, format_toml_path(path.slice(sibling.header.length)) + line);
+			return;
+		}
+		if (parent.length === 0)
+		{
+			this._insert_line(0, format_toml_key(path[0]) + line + (this.text === "" ? "" : this.line_end));
+			return;
+		}
+		this._append_header(parent);
+		this._insert_line(this.text.length, format_toml_key(path[path.length - 1]) + line);
+	}
+}
+
+function parse_starlark_strings(raw)
+{
+	if (/'[^'\n]*\\[^'\n]*'/.test(raw.replace(/"(?:[^"\\\n]|\\.)*"/g, "")))
+	{
+		throw new Error("작은따옴표 문자열 안의 \\ 표기는 지원하지 않습니다.");
+	}
+	const parser = new TomlParser(raw);
+	parser._skip_space();
+	const value = parser.parse_value();
+	parser._skip_space();
+	if (parser.pos !== raw.length)
+	{
+		throw new Error("지원하지 않는 값입니다: " + raw.slice(0, 40));
+	}
+	return value;
+}
+
+function split_call_arguments(text, start)
+{
+	const parts = [];
+	let depth = 0;
+	let part_start = start;
+	let index = start;
+	while (index < text.length)
+	{
+		const char = text[index];
+		if (char === "\"" || char === "'")
+		{
+			index += 1;
+			while (index < text.length && text[index] !== char)
+			{
+				index += text[index] === "\\" ? 2 : 1;
+			}
+		}
+		else if (char === "#")
+		{
+			while (index < text.length && text[index] !== "\n")
+			{
+				index += 1;
+			}
+		}
+		else if (char === "[" || char === "(")
+		{
+			depth += 1;
+		}
+		else if (char === ")" && depth === 0)
+		{
+			parts.push(text.slice(part_start, index));
+			return {parts, end: index + 1};
+		}
+		else if (char === "]" || char === ")")
+		{
+			depth -= 1;
+		}
+		else if (char === "," && depth === 0)
+		{
+			parts.push(text.slice(part_start, index));
+			part_start = index + 1;
+		}
+		index += 1;
+	}
+	throw new Error("prefix_rule 괄호가 닫히지 않았습니다.");
+}
+
+function parse_rules(text)
+{
+	const chunks = [];
+	let pos = 0;
+	while (pos < text.length)
+	{
+		const plain = /^(?:\s+|#[^\n]*)+/.exec(text.slice(pos));
+		if (plain)
+		{
+			chunks.push({kind: "text", raw: plain[0]});
+			pos += plain[0].length;
+			continue;
+		}
+		const line = text.slice(0, pos).split("\n").length;
+		const call = /^prefix_rule\s*\(/.exec(text.slice(pos));
+		if (!call)
+		{
+			throw new Error(line + "번째 줄: prefix_rule 이외의 구문은 지원하지 않습니다.");
+		}
+		try
+		{
+			const {parts, end} = split_call_arguments(text, pos + call[0].length);
+			const rule = {kind: "rule", raw: text.slice(pos, end), pattern: null, decision: "allow", extras: []};
+			for (const part of parts)
+			{
+				const cleaned = part.replace(/^(?:\s+|#[^\n]*)+/, "");
+				if (cleaned === "")
+				{
+					continue;
+				}
+				const pair = /^([A-Za-z_]+)\s*=\s*([\s\S]+)$/.exec(cleaned);
+				if (!pair)
+				{
+					throw new Error("이름 없는 인자는 지원하지 않습니다.");
+				}
+				if (pair[1] === "pattern" || pair[1] === "decision")
+				{
+					rule[pair[1]] = parse_starlark_strings(pair[2]);
+				}
+				else
+				{
+					rule.extras.push(pair[1] + " = " + pair[2].trim());
+				}
+			}
+			const is_valid = Array.isArray(rule.pattern) && rule.pattern.length > 0 && rule.pattern.every((item) => typeof item === "string" || (Array.isArray(item) && item.every((entry) => typeof entry === "string")));
+			if (!is_valid || !(rule.decision in CODEX_DECISION_LEVELS))
+			{
+				throw new Error("pattern 또는 decision 값이 올바르지 않습니다.");
+			}
+			chunks.push(rule);
+			pos = end;
+		}
+		catch (error)
+		{
+			throw new Error(line + "번째 줄에서 시작하는 규칙: " + error.message);
+		}
+	}
+	return chunks;
+}
+
+function format_rule(rule)
+{
+	const args = ["pattern = " + JSON.stringify(rule.pattern).replace(/,/g, (comma, offset, whole) => is_inside_string(whole, offset) ? "," : ", "), "decision = " + JSON.stringify(rule.decision)].concat(rule.extras);
+	const has_comment = rule.extras.some((extra) => extra.includes("#"));
+	return has_comment ? "prefix_rule(\n    " + args.join("\n    ,") + "\n)" : "prefix_rule(" + args.join(", ") + ")";
+}
+
+function is_inside_string(text, offset)
+{
+	const before = text.slice(0, offset).replace(/\\./g, "");
+	return (before.match(/"/g) || []).length % 2 === 1;
+}
+
+function format_rules(chunks)
+{
+	return chunks.map((chunk) => chunk.raw === null ? format_rule(chunk) : chunk.raw).join("");
+}
+
+function find_json_error(text)
+{
+	const token_pattern = /\s*(?:([{}\[\],:])|("(?:[^"\\\u0000-\u001f]|\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4}))*")|(-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?|true|false|null)(?![\w.+-]))/y;
+	const stack = [];
+	let expected = "value";
+	let pos = 0;
+	while (pos < text.length)
+	{
+		token_pattern.lastIndex = pos;
+		const match = token_pattern.exec(text);
+		const mark = match ? match[1] : undefined;
+		const top = stack[stack.length - 1];
+		const is_value = expected === "value" || expected === "first_value";
+		const is_key = expected === "key" || expected === "first_key";
+		if (match && is_value && (mark === "{" || mark === "["))
+		{
+			stack.push(mark);
+			expected = mark === "{" ? "first_key" : "first_value";
+		}
+		else if (match && is_value && mark === undefined)
+		{
+			expected = "next";
+		}
+		else if (match && is_key && match[2] !== undefined)
+		{
+			expected = "colon";
+		}
+		else if (expected === "colon" && mark === ":")
+		{
+			expected = "value";
+		}
+		else if (expected === "next" && mark === "," && top)
+		{
+			expected = top === "{" ? "key" : "value";
+		}
+		else if ((mark === "}" && top === "{" && (expected === "next" || expected === "first_key")) || (mark === "]" && top === "[" && (expected === "next" || expected === "first_value")))
+		{
+			stack.pop();
+			expected = "next";
+		}
+		else
+		{
+			break;
+		}
+		pos = token_pattern.lastIndex;
+	}
+	const position = pos + /^\s*/.exec(text.slice(pos))[0].length;
+	const before = text.slice(0, position);
+	return (position < text.length ? before : before.trimEnd()).split("\n").length;
+}
+
+function parse_file(kind, text)
+{
+	if (kind === "claude")
+	{
+		if (text.trim() === "")
+		{
+			return Object.create(null);
+		}
+		let value;
+		try
+		{
+			value = JSON.parse(text);
+		}
+		catch (error)
+		{
+			throw new Error(find_json_error(text) + "번째 줄: JSON 형식이 잘못되었습니다. 쉼표, 따옴표, 괄호를 확인해 주세요.");
+		}
+		if (!is_table(value))
+		{
+			throw new Error("JSON 최상위 값은 객체여야 합니다.");
+		}
+		const data = clone_value(value);
+		check_claude_shape(data);
+		return data;
+	}
+	if (kind === "codex")
+	{
+		return new TomlParser(text).parse_document().root;
+	}
+	return parse_rules(text);
+}
+
+function check_claude_shape(data)
+{
+	if ("permissions" in data && !is_table(data.permissions))
+	{
+		throw new Error("permissions 값은 객체여야 합니다.");
+	}
+	for (const key of ["allow", "ask", "deny", "additionalDirectories"])
+	{
+		const list = get_path(data, ["permissions", key]);
+		if (list !== undefined && !(Array.isArray(list) && list.every((item) => typeof item === "string")))
+		{
+			throw new Error("permissions." + key + " 값은 문자열 목록이어야 합니다.");
+		}
+	}
+}
+
+function build_output(kind)
+{
+	const file = state.files[kind];
+	if (is_equal(file.source_data, file.data))
+	{
+		return file.source_text;
+	}
+	if (kind === "rules")
+	{
+		return format_rules(file.data);
+	}
+	if (kind === "claude")
+	{
+		const indent = /^\s*\{\r?\n([ \t]+)/.exec(file.source_text);
+		const text = JSON.stringify(file.data, null, indent ? indent[1] : 2) + "\n";
+		return file.source_text.includes("\r\n") ? text.replace(/\n/g, "\r\n") : text;
+	}
+	const text = new TomlPatcher(file.source_text, file.data).apply_changes(file.source_data, file.data);
+	const check = new TomlParser(text).parse_document().root;
+	if (!is_equal(remove_empty_tables(check), remove_empty_tables(file.data)))
+	{
+		throw new Error("출력한 config.toml이 화면의 값과 다릅니다. 이 파일은 내보내지 않습니다.");
+	}
+	return text;
+}
+
+function create_file(kind, text = "")
+{
+	const data = parse_file(kind, text);
+	const file = {loaded_text: text, source_text: text, source_data: data, data: clone_value(data), is_loaded: false};
+	return file;
+}
+
+const state = {
+	view: "common",
+	output_kind: "claude",
+	scope: "user",
+	home: "",
+	files: {claude: create_file("claude"), codex: create_file("codex"), rules: create_file("rules")},
+	history: [],
+	open: new Set(["claude_mode", "claude_rules", "codex_mode", "codex_files"]),
+	drafts: Object.create(null),
+	errors: Object.create(null),
+	notice: "",
+	filter: "all",
+	downloads: Object.create(null)
+};
+
+function take_snapshot()
+{
+	const snapshot = {home: state.home, files: {}};
+	for (const kind of Object.keys(state.files))
+	{
+		snapshot.files[kind] = Object.assign({}, state.files[kind], {data: clone_value(state.files[kind].data)});
+	}
+	return snapshot;
+}
+
+function change_state(action)
+{
+	const snapshot = take_snapshot();
+	state.notice = "";
+	try
+	{
+		action();
+		state.history.push(snapshot);
+		if (state.history.length > MAX_HISTORY)
+		{
+			state.history.shift();
+		}
+		state.downloads = Object.create(null);
+	}
+	catch (error)
+	{
+		state.files = snapshot.files;
+		state.home = snapshot.home;
+		state.notice = error.message;
+	}
+	request_render();
+}
+
+function undo_change()
+{
+	const snapshot = state.history.pop();
+	if (snapshot)
+	{
+		state.files = snapshot.files;
+		state.home = snapshot.home;
+		state.downloads = Object.create(null);
+		state.notice = "";
+		delete state.drafts.raw;
+		request_render();
+	}
+}
+
+function find_home(text)
+{
+	const windows = /([A-Za-z]):[\\/]+Users[\\/]+([^\\/"'\r\n]+)/.exec(text) || /\/\/([A-Za-z])\/Users\/([^/"'\r\n)]+)/.exec(text);
+	return windows ? windows[1].toUpperCase() + ":\\Users\\" + windows[2] : "";
+}
+
+function get_kind(name)
+{
+	const extension = name.toLowerCase().split(".").pop();
+	return {json: "claude", toml: "codex", rules: "rules"}[extension];
+}
+
+async function load_files(list)
+{
+	const loaded = [];
+	const errors = [];
+	for (const file of Array.from(list))
+	{
+		const kind = get_kind(file.name);
+		try
+		{
+			if (!kind)
+			{
+				throw new Error("json, toml, rules 파일만 불러올 수 있습니다.");
+			}
+			if (loaded.some((entry) => entry.kind === kind))
+			{
+				throw new Error("같은 종류의 파일을 이미 골랐습니다. 하나씩 불러와 주세요.");
+			}
+			if (file.size > MAX_FILE_SIZE)
+			{
+				throw new Error("2MB보다 큰 파일은 불러올 수 없습니다.");
+			}
+			const bytes = await file.arrayBuffer();
+			let text;
+			try
+			{
+				text = new TextDecoder("utf-8", {fatal: true}).decode(bytes);
+			}
+			catch (error)
+			{
+				throw new Error("UTF-8로 저장된 파일이 아닙니다.");
+			}
+			const entry = create_file(kind, text);
+			entry.is_loaded = true;
+			loaded.push({kind, entry, text});
+		}
+		catch (error)
+		{
+			errors.push(file.name + ": " + error.message);
+		}
+	}
+	const has_edits = loaded.some(({kind}) => is_changed(kind));
+	if (has_edits && !window.confirm("바꾼 내용이 있습니다. 불러온 파일로 바꿀까요?"))
+	{
+		return;
+	}
+	if (loaded.length > 0)
+	{
+		change_state(() =>
+		{
+			for (const {kind, entry, text} of loaded)
+			{
+				state.files[kind] = entry;
+				state.home = state.home || find_home(text);
+			}
+			delete state.drafts.raw;
+		});
+	}
+	state.notice = errors.join("\n");
+	request_render();
+}
+
+function is_changed(kind)
+{
+	const file = state.files[kind];
+	return file.source_text !== file.loaded_text || !is_equal(file.source_data, file.data);
+}
+
+function normalize_path(path)
+{
+	let text = path.replace(/\\/g, "/");
+	if (state.home && /^~(?:\/|$)/.test(text))
+	{
+		text = state.home.replace(/\\/g, "/") + text.slice(1);
+	}
+	text = text.replace(/\/+$/, "") || "/";
+	return /^[A-Za-z]:/.test(text) ? text.toLowerCase() : text;
+}
+
+function is_folder_path(path)
+{
+	return /^(?:[A-Za-z]:[\\/]|~(?:[\\/]|$)|\/(?!\/))/.test(path) && !/[*?"<>|\r\n]/.test(path) && !/(?:^|[\\/])\.\.?(?:[\\/]|$)/.test(path);
+}
+
+function to_rule_path(path)
+{
+	const text = path.replace(/\\/g, "/").replace(/\/+$/, "");
+	if (text.startsWith("~"))
+	{
+		return text;
+	}
+	const drive = /^([A-Za-z]):(.*)$/.exec(text);
+	return drive ? "//" + drive[1].toLowerCase() + drive[2] : "/" + text;
+}
+
+function from_rule_path(text)
+{
+	const path = text.replace(/\/\*\*$/, "");
+	if (/[*?]/.test(path))
+	{
+		return null;
+	}
+	const drive = /^\/\/([A-Za-z])(\/.*)?$/.exec(path);
+	if (drive)
+	{
+		return drive[1].toUpperCase() + ":" + (drive[2] || "/").replace(/\//g, "\\");
+	}
+	if (path.startsWith("//"))
+	{
+		return path.slice(1);
+	}
+	return path.startsWith("~") ? path : null;
+}
+
+function parse_rule(rule)
+{
+	const match = /^([A-Za-z_][\w.*-]*)(?:\(([\s\S]*)\))?$/.exec(rule);
+	return match ? {tool: match[1], content: match[2]} : null;
+}
+
+function get_rules(decision)
+{
+	return get_path(state.files.claude.data, ["permissions", decision]) || [];
+}
+
+function save_claude_list(key, list)
+{
+	const data = state.files.claude.data;
+	const before = get_path(data, ["permissions", key]);
+	if (list.length > 0 || before !== undefined)
+	{
+		set_path(data, ["permissions", key], list);
+	}
+}
+
+function add_claude_rule(decision, rule)
+{
+	const list = get_rules(decision);
+	if (!list.includes(rule))
+	{
+		save_claude_list(decision, list.concat(rule));
+	}
+}
+
+function remove_claude_rules(matches)
+{
+	for (const [decision] of DECISIONS)
+	{
+		save_claude_list(decision, get_rules(decision).filter((rule) => !matches(parse_rule(rule))));
+	}
+}
+
+function get_rule_folder(parsed)
+{
+	if (!parsed || parsed.content === undefined || (parsed.tool !== "Read" && parsed.tool !== "Edit"))
+	{
+		return null;
+	}
+	return from_rule_path(parsed.content);
+}
+
+function get_profile_name()
+{
+	const name = state.files.codex.data.default_permissions;
+	return typeof name === "string" && !name.startsWith(":") ? name : null;
+}
+
+function get_filesystem()
+{
+	const name = get_profile_name();
+	const table = name === null ? undefined : get_path(state.files.codex.data, ["permissions", name, "filesystem"]);
+	return is_table(table) ? table : Object.create(null);
+}
+
+function list_folders()
+{
+	const rows = new Map();
+	const get_row = (path) =>
+	{
+		const key = normalize_path(path);
+		if (!rows.has(key))
+		{
+			rows.set(key, {key, path, marks: new Set(), codex: ""});
+		}
+		const row = rows.get(key);
+		if (row.path.startsWith("~") && !path.startsWith("~"))
+		{
+			row.path = path;
+		}
+		return row;
+	};
+	for (const path of get_path(state.files.claude.data, ["permissions", "additionalDirectories"]) || [])
+	{
+		get_row(path).marks.add("folder");
+	}
+	for (const [decision] of DECISIONS)
+	{
+		for (const rule of get_rules(decision))
+		{
+			const parsed = parse_rule(rule);
+			const path = get_rule_folder(parsed);
+			if (path !== null)
+			{
+				get_row(path).marks.add(decision + parsed.tool);
+			}
+		}
+	}
+	const filesystem = get_filesystem();
+	for (const path of Object.keys(filesystem))
+	{
+		if (is_folder_path(path))
+		{
+			const access = is_table(filesystem[path]) ? filesystem[path]["."] : filesystem[path];
+			get_row(path).codex = access === undefined ? "" : access;
+		}
+	}
+	const result = Array.from(rows.values());
+	for (const row of result)
+	{
+		row.claude = get_folder_level(row.marks);
+	}
+	return result.sort((left, right) => left.key.localeCompare(right.key, "ko"));
+}
+
+function get_folder_level(marks)
+{
+	if (marks.has("denyRead"))
+	{
+		return "deny";
+	}
+	if (marks.has("denyEdit"))
+	{
+		return "read_only";
+	}
+	if (marks.has("askEdit") || marks.has("askRead"))
+	{
+		return "read";
+	}
+	if (marks.has("allowEdit"))
+	{
+		return "write";
+	}
+	return marks.size > 0 ? "read" : "";
+}
+
+function set_claude_folder(path, level)
+{
+	const data = state.files.claude.data;
+	const key = normalize_path(path);
+	remove_claude_rules((parsed) =>
+	{
+		const folder = get_rule_folder(parsed);
+		return folder !== null && normalize_path(folder) === key;
+	});
+	const folders = (get_path(data, ["permissions", "additionalDirectories"]) || []);
+	const is_included = folders.some((item) => normalize_path(item) === key);
+	const needs_folder = level === "read" || level === "read_only" || level === "write";
+	if (needs_folder && !is_included)
+	{
+		save_claude_list("additionalDirectories", folders.concat(path));
+	}
+	if (!needs_folder && is_included)
+	{
+		save_claude_list("additionalDirectories", folders.filter((item) => normalize_path(item) !== key));
+	}
+	const rule_path = to_rule_path(path);
+	if (level === "write")
+	{
+		add_claude_rule("allow", "Edit(" + rule_path + "/**)");
+	}
+	if (level === "read_only")
+	{
+		add_claude_rule("deny", "Edit(" + rule_path + "/**)");
+	}
+	if (level === "deny")
+	{
+		for (const tool of ["Read", "Edit"])
+		{
+			add_claude_rule("deny", tool + "(" + rule_path + ")");
+			add_claude_rule("deny", tool + "(" + rule_path + "/**)");
+		}
+	}
+}
+
+function set_codex_folder(path, access)
+{
+	const name = get_profile_name();
+	if (name === null)
+	{
+		throw new Error("Codex 폴더 권한은 사용자 프로필이 있어야 합니다. 먼저 프로필을 만들어 주세요.");
+	}
+	const filesystem = get_filesystem();
+	const existing = Object.keys(filesystem).find((item) => is_folder_path(item) && normalize_path(item) === normalize_path(path));
+	const target = ["permissions", name, "filesystem", existing === undefined ? path : existing];
+	const is_nested = existing !== undefined && is_table(filesystem[existing]);
+	set_path(state.files.codex.data, is_nested ? target.concat(".") : target, access || undefined);
+}
+
+function list_domains()
+{
+	const rows = new Map();
+	const get_row = (domain) =>
+	{
+		const key = domain.toLowerCase();
+		if (!rows.has(key))
+		{
+			rows.set(key, {key, claude: "", codex: ""});
+		}
+		return rows.get(key);
+	};
+	for (const [decision] of DECISIONS)
+	{
+		for (const rule of get_rules(decision))
+		{
+			const domain = get_rule_domain(parse_rule(rule));
+			if (domain !== null)
+			{
+				get_row(domain).claude = decision;
+			}
+		}
+	}
+	const domains = get_codex_domains();
+	for (const domain of Object.keys(domains))
+	{
+		get_row(domain).codex = domains[domain];
+	}
+	return Array.from(rows.values()).sort((left, right) => left.key.localeCompare(right.key));
+}
+
+function get_rule_domain(parsed)
+{
+	return parsed && parsed.tool === "WebFetch" && parsed.content && parsed.content.startsWith("domain:") ? parsed.content.slice(7) : null;
+}
+
+function get_codex_domains()
+{
+	const name = get_profile_name();
+	const domains = name === null ? undefined : get_path(state.files.codex.data, ["permissions", name, "network", "domains"]);
+	return is_table(domains) ? domains : Object.create(null);
+}
+
+function set_claude_domain(domain, decision)
+{
+	remove_claude_rules((parsed) => (get_rule_domain(parsed) || "").toLowerCase() === domain);
+	if (decision)
+	{
+		add_claude_rule(decision, "WebFetch(domain:" + domain + ")");
+	}
+}
+
+function set_codex_domain(domain, decision)
+{
+	const name = get_profile_name();
+	if (name === null)
+	{
+		throw new Error("Codex 도메인 권한은 사용자 프로필이 있어야 합니다. 먼저 프로필을 만들어 주세요.");
+	}
+	const existing = Object.keys(get_codex_domains()).find((item) => item.toLowerCase() === domain);
+	set_path(state.files.codex.data, ["permissions", name, "network", "domains", existing || domain], decision || undefined);
+}
+
+function get_rule_command(parsed)
+{
+	if (!parsed || !SHELL_TOOLS.includes(parsed.tool) || !parsed.content)
+	{
+		return null;
+	}
+	const match = /^(.*\S)(?: \*|:\*)$/.exec(parsed.content);
+	return match && !match[1].includes("*") ? match[1] : null;
+}
+
+function split_command(text)
+{
+	return (text.match(/"[^"]*"|\S+/g) || []).map((part) => part.replace(/^"(.*)"$/, "$1"));
+}
+
+function join_command(pattern)
+{
+	return pattern.map((part) => /\s/.test(part) ? "\"" + part + "\"" : part).join(" ");
+}
+
+function list_commands()
+{
+	const rows = new Map();
+	const get_row = (command) =>
+	{
+		if (!rows.has(command))
+		{
+			rows.set(command, {key: command, tools: {}, codex: ""});
+		}
+		return rows.get(command);
+	};
+	for (const [decision] of DECISIONS)
+	{
+		for (const rule of get_rules(decision))
+		{
+			const parsed = parse_rule(rule);
+			const command = get_rule_command(parsed);
+			if (command !== null)
+			{
+				get_row(command).tools[parsed.tool] = decision;
+			}
+		}
+	}
+	for (const rule of state.files.rules.data)
+	{
+		if (rule.kind === "rule" && rule.pattern.every((part) => typeof part === "string"))
+		{
+			get_row(join_command(rule.pattern)).codex = CODEX_DECISION_LEVELS[rule.decision];
+		}
+	}
+	const result = Array.from(rows.values());
+	for (const row of result)
+	{
+		const levels = SHELL_TOOLS.map((tool) => row.tools[tool] || "");
+		row.claude = levels[0] === levels[1] ? levels[0] : "mixed";
+		row.detail = SHELL_TOOLS.map((tool, index) => tool + " " + (DECISION_WORDS[levels[index]] || "없음")).join(", ");
+	}
+	return result.sort((left, right) => left.key.localeCompare(right.key));
+}
+
+function set_claude_command(command, decision)
+{
+	remove_claude_rules((parsed) => get_rule_command(parsed) === command);
+	if (decision)
+	{
+		for (const tool of SHELL_TOOLS)
+		{
+			add_claude_rule(decision, tool + "(" + command + " *)");
+		}
+	}
+}
+
+function set_codex_command(command, decision)
+{
+	const file = state.files.rules;
+	const is_match = (chunk) => chunk.kind === "rule" && chunk.pattern.every((part) => typeof part === "string") && join_command(chunk.pattern) === command;
+	if (!decision)
+	{
+		file.data = file.data.filter((chunk) => !is_match(chunk));
+		return;
+	}
+	let is_found = false;
+	file.data = file.data.map((chunk) =>
+	{
+		if (!is_match(chunk))
+		{
+			return chunk;
+		}
+		is_found = true;
+		return Object.assign({}, chunk, {decision: CODEX_DECISIONS[decision], raw: null});
+	});
+	if (!is_found)
+	{
+		const last = file.data[file.data.length - 1];
+		if (last && !(last.raw || "").endsWith("\n"))
+		{
+			file.data.push({kind: "text", raw: "\n"});
+		}
+		file.data.push({kind: "rule", raw: null, pattern: split_command(command), decision: CODEX_DECISIONS[decision], extras: []}, {kind: "text", raw: "\n"});
+	}
+}
+
+function create_profile()
+{
+	const data = state.files.codex.data;
+	const permissions = get_path(data, ["permissions"]) || {};
+	let name = NEW_PROFILE_NAME;
+	let number = 2;
+	while (name in permissions)
+	{
+		name = NEW_PROFILE_NAME + "_" + number;
+		number += 1;
+	}
+	const mode = data.sandbox_mode;
+	const current = data.default_permissions;
+	const base = mode === "read-only" || (mode === undefined && current === ":read-only") ? ":read-only" : ":workspace";
+	const roots = mode === "workspace-write" ? get_path(data, ["sandbox_workspace_write", "writable_roots"]) || [] : [];
+	const network = mode === "workspace-write" ? get_path(data, ["sandbox_workspace_write", "network_access"]) : undefined;
+	set_path(data, ["default_permissions"], name);
+	set_path(data, ["permissions", name, "extends"], base);
+	for (const root of roots)
+	{
+		set_path(data, ["permissions", name, "filesystem", root], "write");
+	}
+	if (network !== undefined)
+	{
+		set_path(data, ["permissions", name, "network", "enabled"], network);
+	}
+	set_path(data, ["sandbox_mode"], undefined);
+	set_path(data, ["sandbox_workspace_write"], undefined);
+}
+
+function find_problems(kind)
+{
+	const problems = [];
+	if (kind === "claude")
+	{
+		const data = state.files.claude.data;
+		const mode = get_path(data, ["permissions", "defaultMode"]);
+		const seen = new Map();
+		for (const [decision, word] of DECISIONS)
+		{
+			for (const rule of get_rules(decision))
+			{
+				const parsed = parse_rule(rule);
+				if (!parsed)
+				{
+					problems.push("규칙 형식이 잘못되었습니다: " + rule);
+					continue;
+				}
+				if (!parsed.tool.startsWith("mcp__") && !KNOWN_TOOLS.includes(parsed.tool) && parsed.tool !== "*")
+				{
+					problems.push("알 수 없는 도구 이름입니다: " + parsed.tool + ". 오타라면 규칙이 적용되지 않습니다.");
+				}
+				if (seen.has(rule) && seen.get(rule) !== decision)
+				{
+					problems.push("같은 규칙이 " + DECISION_WORDS[seen.get(rule)] + "과 " + word + "에 모두 있습니다: " + rule + ". 차단, 확인, 허용 순서로 먼저 맞는 쪽이 적용됩니다.");
+				}
+				seen.set(rule, decision);
+				if (decision === "allow" && SHELL_TOOLS.includes(parsed.tool) && (parsed.content === undefined || parsed.content === "*"))
+				{
+					problems.push(parsed.tool + " 전체가 허용되어 있습니다. 명령은 폴더 권한과 상관없이 모든 경로에서 실행될 수 있습니다.");
+				}
+			}
+		}
+		if (mode === "bypassPermissions")
+		{
+			problems.push("기본 모드가 확인 없이 모두 실행입니다. 격리된 환경에서만 쓰세요.");
+		}
+		if (mode === "acceptEdits" && list_folders().some((row) => row.claude === "read"))
+		{
+			problems.push("파일 수정 자동 승인 모드에서는 '읽기, 수정은 확인' 폴더도 묻지 않고 수정될 수 있습니다. 막으려면 '읽기만'으로 바꾸세요.");
+		}
+		if (state.scope !== "user" && (mode === "auto" || mode === "bypassPermissions"))
+		{
+			problems.push("이 기본 모드는 프로젝트 설정 파일에서는 적용되지 않습니다. 사용자 전체 설정에 넣어 주세요.");
+		}
+	}
+	if (kind === "codex")
+	{
+		const data = state.files.codex.data;
+		const name = get_profile_name();
+		const policy = data.approval_policy;
+		if (data.default_permissions !== undefined && (data.sandbox_mode !== undefined || data.sandbox_workspace_write !== undefined))
+		{
+			problems.push("default_permissions와 이전 방식인 sandbox_mode 또는 sandbox_workspace_write가 함께 있습니다. 이전 방식이 우선해 프로필이 무시될 수 있습니다.");
+		}
+		if (name !== null && !is_table(get_path(data, ["permissions", name])))
+		{
+			problems.push("기본 프로필 " + name + "의 정의가 없습니다.");
+		}
+		if (Object.keys(get_codex_domains()).length > 0 && get_path(data, ["features", "network_proxy"]) !== true && !is_table(get_path(data, ["features", "network_proxy"])))
+		{
+			problems.push("도메인 규칙은 네트워크 프록시를 켜야 적용됩니다.");
+		}
+		if (policy === "untrusted" || policy === "on-failure")
+		{
+			problems.push("승인 방식 " + policy + "는 더 이상 권장되지 않거나 지원되지 않습니다.");
+		}
+		if (policy === "never" && (data.default_permissions === ":danger-full-access" || data.sandbox_mode === "danger-full-access"))
+		{
+			problems.push("확인도 제한도 없는 설정입니다. 격리된 환경에서만 쓰세요.");
+		}
+	}
+	return Array.from(new Set(problems));
+}
+
+function h(tag, attributes, ...children)
+{
+	const element = document.createElement(tag);
+	for (const [name, value] of Object.entries(attributes || {}))
+	{
+		if (name.startsWith("on"))
+		{
+			element.addEventListener(name.slice(2), value);
+		}
+		else if (name === "value" || name === "disabled" || name === "selected" || name === "open")
+		{
+			element[name] = value;
+		}
+		else if (value !== undefined && value !== null)
+		{
+			element.setAttribute(name, value);
+		}
+	}
+	for (const child of children.flat())
+	{
+		if (child !== null && child !== undefined && child !== "")
+		{
+			element.append(child);
+		}
+	}
+	return element;
+}
+
+function create_select(key, options, current, on_change, extra = {})
+{
+	const choices = options.slice();
+	if (current !== undefined && !choices.some(([value]) => value === current))
+	{
+		const shown = typeof current === "string" ? current : "직접 지정한 값";
+		choices.push([current, shown]);
+	}
+	const select = h("select", Object.assign({"data-key": key, onchange: (event) => on_change(choices[Number(event.target.value)][0])}, extra), choices.map(([, label], index) => h("option", {value: String(index)}, label)));
+	select.value = String(choices.findIndex(([value]) => value === current));
+	return select;
+}
+
+function create_level_select(key, options, current, on_change, extra)
+{
+	return create_select(key, [["", "설정 안 함"]].concat(options), current, on_change, extra);
+}
+
+function create_draft_input(key, extra = {})
+{
+	return h("input", Object.assign({"data-key": key, class: "code", value: state.drafts[key] || "", oninput: (event) =>
+	{
+		state.drafts[key] = event.target.value;
+	}}, extra));
+}
+
+function create_draft_select(key, options, fallback, extra = {})
+{
+	if (state.drafts[key] === undefined)
+	{
+		state.drafts[key] = fallback;
+	}
+	return create_select(key, options, state.drafts[key], (value) =>
+	{
+		state.drafts[key] = value;
+		request_render();
+	}, extra);
+}
+
+function show_form_error(id, message)
+{
+	state.errors[id] = message;
+	request_render();
+}
+
+function create_error(id)
+{
+	return state.errors[id] ? h("div", {class: "message error", role: "alert"}, state.errors[id]) : null;
+}
+
+function create_matrix(config)
+{
+	const {id, title, note, name_label, rows, claude_options, codex_options, codex_disabled, placeholder, set_claude, set_codex, check_input} = config;
+	const disabled_title = codex_disabled ? "Codex 사용자 프로필이 필요합니다" : null;
+	const body = rows.map((row) =>
+	{
+		const name = row.path || row.key;
+		const mixed = row.claude === "mixed" ? [["mixed", "일부만 다름"]] : [];
+		return h("tr", null,
+			h("td", {class: "name"}, name),
+			h("td", {class: "level"}, create_level_select(id + "|c|" + row.key, claude_options.concat(mixed), row.claude, (value) =>
+			{
+				if (value !== "mixed")
+				{
+					change_state(() => set_claude(name, value));
+				}
+			}, {"aria-label": name + " Claude 권한", title: row.detail})),
+			h("td", {class: "level"}, create_level_select(id + "|x|" + row.key, codex_options, row.codex, (value) => change_state(() => set_codex(name, value)), {"aria-label": name + " Codex 권한", disabled: codex_disabled, title: disabled_title})),
+			h("td", null, h("button", {class: "plain", type: "button", "aria-label": name + " 삭제", onclick: () => change_state(() =>
+			{
+				set_claude(name, "");
+				if (row.codex)
+				{
+					set_codex(name, "");
+				}
+			})}, "삭제"))
+		);
+	});
+	const table = rows.length ? h("div", {class: "scroll"}, h("table", null, h("thead", null, h("tr", null, h("th", null, name_label), h("th", null, "Claude"), h("th", null, "Codex"), h("th", null, ""))), h("tbody", null, body))) : h("div", {class: "empty"}, "등록된 항목이 없습니다.");
+	const add_row = (event) =>
+	{
+		event.preventDefault();
+		const value = (state.drafts[id + "_name"] || "").trim();
+		const claude = state.drafts[id + "_claude"];
+		const codex = codex_disabled ? "" : state.drafts[id + "_codex"];
+		const message = check_input(value) || (!claude && !codex ? "Claude와 Codex 중 하나 이상의 권한을 골라 주세요." : "");
+		if (message)
+		{
+			show_form_error(id, message);
+			return;
+		}
+		delete state.errors[id];
+		change_state(() =>
+		{
+			const target = config.clean_input ? config.clean_input(value) : value;
+			if (claude)
+			{
+				set_claude(target, claude);
+			}
+			if (codex)
+			{
+				set_codex(target, codex);
+			}
+			state.drafts[id + "_name"] = "";
+		});
+	};
+	return h("section", {id: "section_" + id},
+		h("h2", null, title),
+		h("p", null, note),
+		table,
+		h("form", {onsubmit: add_row, novalidate: ""},
+			h("label", {class: "grow"}, name_label, create_draft_input(id + "_name", {placeholder})),
+			h("label", null, "Claude", create_draft_select(id + "_claude", [["", "설정 안 함"]].concat(claude_options), id === "command" ? "ask" : claude_options[0][0])),
+			h("label", null, "Codex", create_draft_select(id + "_codex", [["", "설정 안 함"]].concat(codex_options), id === "command" ? "ask" : codex_options[0][0], {disabled: codex_disabled})),
+			h("button", {type: "submit"}, "추가"),
+			create_error(id)
+		)
+	);
+}
+
+function create_profile_notice()
+{
+	if (get_profile_name() !== null)
+	{
+		return null;
+	}
+	const has_legacy = state.files.codex.data.sandbox_mode !== undefined || state.files.codex.data.sandbox_workspace_write !== undefined;
+	return h("section", {id: "section_profile"},
+		h("h2", null, "Codex 사용자 프로필"),
+		h("p", null, has_legacy ? "Codex 폴더와 도메인 권한은 사용자 프로필에 저장됩니다. 만들면 sandbox_mode와 sandbox_workspace_write는 제거되고, 쓰기 폴더와 네트워크 값은 프로필로 옮겨집니다." : "Codex 폴더와 도메인 권한은 사용자 프로필에 저장됩니다. 만들기 전에는 Codex 열을 바꿀 수 없습니다."),
+		h("button", {type: "button", "data-key": "create_profile", onclick: () => change_state(create_profile)}, "프로필 만들기")
+	);
+}
+
+function render_common()
+{
+	const codex_disabled = get_profile_name() === null;
+	const is_empty = Object.values(state.files).every((file) => !file.is_loaded);
+	const check_domain = (value) => /^(?:\*|(?:\*\*?\.)?[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?)$/.test(value) ? "" : "도메인만 입력해 주세요. 예: example.com 또는 *.example.com";
+	const check_command = (value) =>
+	{
+		if (!value)
+		{
+			return "명령의 앞부분을 입력해 주세요. 예: git push";
+		}
+		return /[*()\r\n;&|<>]/.test(value) ? "명령의 앞부분만 입력해 주세요. *, 괄호, 연결 기호는 쓸 수 없습니다." : "";
+	};
+	return [
+		is_empty ? h("p", {class: "lead"}, "쓰고 있는 settings.json, config.toml, default.rules를 불러오거나 이 화면에 끌어다 놓으세요. 불러오지 않으면 새 파일로 만듭니다. 파일 내용은 이 브라우저 밖으로 나가지 않습니다.") : null,
+		create_profile_notice(),
+		create_matrix({
+			id: "folder", title: "폴더", name_label: "폴더 경로", placeholder: "D:\\Lab",
+			note: "폴더와 그 아래 전체에 적용됩니다. 특정 파일 패턴은 각 도구 화면에서 정합니다.",
+			rows: list_folders(), claude_options: CLAUDE_FOLDER_LEVELS, codex_options: CODEX_ACCESS, codex_disabled,
+			set_claude: set_claude_folder, set_codex: set_codex_folder,
+			check_input: (value) => is_folder_path(value) ? "" : "전체 경로를 입력해 주세요. 예: D:\\Lab 또는 ~/문서",
+			clean_input: (value) => /^[A-Za-z]:/.test(value) ? value.replace(/\//g, "\\").replace(/([^:])\\+$/, "$1") : value.replace(/(.)[\\/]+$/, "$1")
+		}),
+		create_matrix({
+			id: "command", title: "명령", name_label: "명령 앞부분", placeholder: "git push",
+			note: "이 말로 시작하는 명령에 적용됩니다. Claude는 Bash와 PowerShell에, Codex는 default.rules에 저장됩니다.",
+			rows: list_commands(), claude_options: DECISIONS, codex_options: DECISIONS, codex_disabled: false,
+			set_claude: set_claude_command, set_codex: set_codex_command, check_input: check_command,
+			clean_input: (value) => join_command(split_command(value))
+		}),
+		create_matrix({
+			id: "domain", title: "웹 도메인", name_label: "도메인", placeholder: "example.com",
+			note: "Claude는 웹 페이지 읽기에, Codex는 샌드박스 안의 네트워크 접속에 적용됩니다.",
+			rows: list_domains(), claude_options: DECISIONS, codex_options: [["allow", "허용"], ["deny", "차단"]], codex_disabled,
+			set_claude: set_claude_domain, set_codex: set_codex_domain, check_input: check_domain,
+			clean_input: (value) => value.toLowerCase()
+		}),
+		h("section", null,
+			h("h2", null, "사용자 폴더"),
+			h("p", null, "~로 시작하는 경로와 전체 경로를 같은 폴더로 묶을 때 씁니다."),
+			h("input", {class: "code", "data-key": "home", "aria-label": "사용자 폴더", placeholder: "C:\\Users\\이름", value: state.home, onchange: (event) =>
+			{
+				const value = event.target.value.trim();
+				change_state(() =>
+				{
+					if (value && !/^(?:[A-Za-z]:[\\/]|\/)/.test(value))
+					{
+						throw new Error("사용자 폴더는 전체 경로로 입력해 주세요. 예: C:\\Users\\이름");
+					}
+					state.home = value.replace(/[\\/]+$/, "");
+				});
+			}})
+		)
+	];
+}
+
+function create_setting(kind, setting)
+{
+	const key = kind + "|" + setting.path.join(".");
+	const current = get_path(state.files[kind].data, setting.path);
+	const save = (value) => change_state(() => set_path(state.files[kind].data, setting.path, value));
+	let control;
+	if (setting.type === "list")
+	{
+		control = h("textarea", {"data-key": key, "aria-label": setting.label, value: Array.isArray(current) ? current.join("\n") : "", onchange: (event) =>
+		{
+			const list = event.target.value.split("\n").map((line) => line.trim()).filter(Boolean);
+			save(list.length ? list : undefined);
+		}});
+	}
+	else if (setting.type === "text" || setting.type === "number")
+	{
+		control = h("input", {"data-key": key, "aria-label": setting.label, placeholder: "설정 안 함", inputmode: setting.type === "number" ? "numeric" : null, value: current === undefined ? "" : String(current), onchange: (event) =>
+		{
+			const value = event.target.value.trim();
+			if (setting.type === "number" && value && !/^[1-9]\d{0,5}$/.test(value))
+			{
+				state.notice = setting.label + "은 1 이상의 정수로 입력해 주세요.";
+				request_render();
+				return;
+			}
+			save(value === "" ? undefined : setting.type === "number" ? Number(value) : value);
+		}});
+	}
+	else
+	{
+		control = create_select(key, [[undefined, "설정 안 함"]].concat(setting.options), current, save, {"aria-label": setting.label});
+	}
+	return create_setting_row(setting.label, setting.help, setting.path.join("."), control);
+}
+
+function create_setting_row(label, help, code, control)
+{
+	return h("div", {class: "setting"}, h("div", null, h("strong", null, label), help ? h("span", null, help) : null, h("code", null, code)), control);
+}
+
+function create_group(id, title, ...children)
+{
+	const details = h("details", {open: state.open.has(id)}, h("summary", {"data-key": "group|" + id}, title), ...children);
+	details.addEventListener("toggle", () =>
+	{
+		if (details.isConnected)
+		{
+			state.open[details.open ? "add" : "delete"](id);
+		}
+	});
+	return details;
+}
+
+function create_setting_group(kind, group)
+{
+	return create_group(group.id, group.title, group.note ? h("p", {class: "lead"}, group.note) : null, group.settings.map((setting) => create_setting(kind, setting)));
+}
+
+function replace_claude_rule(decision, index, new_decision, text)
+{
+	change_state(() =>
+	{
+		if (!parse_rule(text))
+		{
+			throw new Error("규칙 형식이 잘못되었습니다. 예: Bash(git status *)");
+		}
+		const list = get_rules(decision).slice();
+		if (new_decision === decision)
+		{
+			list[index] = text;
+			save_claude_list(decision, list);
+			return;
+		}
+		list.splice(index, 1);
+		save_claude_list(decision, list);
+		add_claude_rule(new_decision, text);
+	});
+}
+
+function build_rule_text()
+{
+	const tool = state.drafts.rule_tool || "Bash";
+	const content = (state.drafts.rule_content || "").trim();
+	if (tool === "MCP")
+	{
+		return "mcp__" + content;
+	}
+	return content ? tool + "(" + content + ")" : tool;
+}
+
+function create_rule_editor()
+{
+	const rows = [];
+	for (const [decision] of DECISIONS)
+	{
+		if (state.filter !== "all" && state.filter !== decision)
+		{
+			continue;
+		}
+		get_rules(decision).forEach((rule, index) =>
+		{
+			const key = "rule|" + decision + "|" + index;
+			rows.push(h("tr", null,
+				h("td", {class: "name"}, h("input", {class: "code", "data-key": key, "aria-label": "규칙", value: rule, onchange: (event) => replace_claude_rule(decision, index, decision, event.target.value.trim())})),
+				h("td", {class: "level"}, create_select(key + "|d", DECISIONS, decision, (value) => replace_claude_rule(decision, index, value, rule), {"aria-label": rule + " 처리"})),
+				h("td", null, h("button", {class: "plain", type: "button", "aria-label": rule + " 삭제", onclick: () => change_state(() => save_claude_list(decision, get_rules(decision).filter((item, position) => position !== index)))}, "삭제"))
+			));
+		});
+	}
+	const add_rule = (event) =>
+	{
+		event.preventDefault();
+		const text = build_rule_text();
+		if (!parse_rule(text) || text === "mcp__")
+		{
+			show_form_error("rule", "대상을 확인해 주세요. MCP는 서버 이름이 필요합니다.");
+			return;
+		}
+		delete state.errors.rule;
+		change_state(() =>
+		{
+			add_claude_rule(state.drafts.rule_decision, text);
+			state.drafts.rule_content = "";
+		});
+	};
+	const tool = state.drafts.rule_tool || "Bash";
+	const example = RULE_TOOLS.find(([name]) => name === tool)[1];
+	return create_group("claude_rules", "규칙",
+		h("p", {class: "lead"}, "차단, 확인, 허용 순서로 검사하고 먼저 맞는 규칙을 적용합니다. 넓은 차단은 좁은 허용보다 우선합니다."),
+		create_select("rule_filter", [["all", "전체 보기"]].concat(DECISIONS), state.filter, (value) =>
+		{
+			state.filter = value;
+			request_render();
+		}, {"aria-label": "규칙 거르기"}),
+		rows.length ? h("div", {class: "scroll"}, h("table", null, h("thead", null, h("tr", null, h("th", null, "규칙"), h("th", null, "처리"), h("th", null, ""))), h("tbody", null, rows))) : h("div", {class: "empty"}, "등록된 규칙이 없습니다."),
+		h("form", {onsubmit: add_rule, novalidate: ""},
+			h("label", null, "처리", create_draft_select("rule_decision", DECISIONS, "allow")),
+			h("label", null, "도구", create_draft_select("rule_tool", RULE_TOOLS.map(([name]) => [name, name]), "Bash")),
+			h("label", {class: "grow"}, "대상. 비우면 도구 전체", create_draft_input("rule_content", {placeholder: example})),
+			h("button", {type: "submit"}, "추가"),
+			create_error("rule")
+		)
+	);
+}
+
+function render_claude()
+{
+	return [
+		h("p", {class: "lead"}, "settings.json의 상세 설정입니다. 설정 안 함은 파일에 그 항목을 적지 않는다는 뜻입니다."),
+		create_setting_group("claude", CLAUDE_GROUPS[0]),
+		create_rule_editor(),
+		create_setting_group("claude", CLAUDE_GROUPS[1]),
+		create_setting_group("claude", CLAUDE_GROUPS[2])
+	];
+}
+
+function create_codex_mode()
+{
+	const data = state.files.codex.data;
+	const policy = data.approval_policy;
+	const is_granular = is_table(policy) && is_table(policy.granular);
+	const policy_select = create_select("codex|approval_policy", [[undefined, "설정 안 함"], ["on-request", "필요할 때 확인"], ["never", "확인하지 않음"], ["granular", "항목별 지정"]], is_granular ? "granular" : policy, (value) => change_state(() =>
+	{
+		let next = value;
+		if (value === "granular")
+		{
+			next = {granular: Object.fromEntries(GRANULAR_FIELDS.map(([field]) => [field, true]))};
+		}
+		data.approval_policy = next;
+		if (next === undefined)
+		{
+			delete data.approval_policy;
+		}
+	}), {"aria-label": "승인 방식"});
+	const profiles = Object.keys(get_path(data, ["permissions"]) || {}).map((name) => [name, name]);
+	const profile_select = create_select("codex|default_permissions", [[undefined, "설정 안 함"]].concat(BUILTIN_PROFILES, profiles), data.default_permissions, (value) => change_state(() => set_path(data, ["default_permissions"], value)), {"aria-label": "기본 프로필"});
+	return create_group("codex_mode", "승인 방식과 프로필",
+		create_setting_row("승인 방식", "확인하지 않음은 샌드박스가 막은 작업을 묻지 않고 실패로 처리", "approval_policy", policy_select),
+		is_granular ? GRANULAR_FIELDS.map(([field, label]) => create_setting("codex", {path: ["approval_policy", "granular", field], label, options: ON_OFF})) : null,
+		create_setting("codex", {path: ["approvals_reviewer"], label: "승인 검토자", options: [["user", "사용자"], ["auto_review", "자동 검토"]]}),
+		create_setting_row("기본 프로필", "폴더와 네트워크 범위를 정하는 묶음", "default_permissions", profile_select),
+		create_setting("codex", {path: ["sandbox_mode"], label: "이전 방식 샌드박스", help: "기본 프로필과 함께 쓰지 않음", options: [["read-only", "읽기 전용"], ["workspace-write", "작업 폴더 쓰기"], ["danger-full-access", "제한 없음"]]})
+	);
+}
+
+function create_codex_files()
+{
+	const name = get_profile_name();
+	if (name === null)
+	{
+		return null;
+	}
+	const base = ["permissions", name, "filesystem"];
+	const filesystem = get_filesystem();
+	const entries = [];
+	for (const path of Object.keys(filesystem))
+	{
+		if (is_table(filesystem[path]))
+		{
+			for (const child of Object.keys(filesystem[path]))
+			{
+				entries.push({path: base.concat(path, child), label: child === "." ? path : path + "  >  " + child, access: filesystem[path][child]});
+			}
+		}
+		else
+		{
+			entries.push({path: base.concat(path), label: path, access: filesystem[path]});
+		}
+	}
+	const add_entry = (event) =>
+	{
+		event.preventDefault();
+		const path = (state.drafts.fs_path || "").trim();
+		const child = (state.drafts.fs_child || "").trim();
+		const access = state.drafts.fs_access;
+		const is_valid_path = SPECIAL_PATHS.includes(path) || is_folder_path(path) || (path !== "" && /[*?]/.test(path) && access === "deny");
+		if (!is_valid_path)
+		{
+			show_form_error("fs", "전체 경로나 " + SPECIAL_PATHS.join(", ") + " 중 하나를 입력해 주세요. * 패턴은 차단에만 쓸 수 있습니다.");
+			return;
+		}
+		if (child && (/^(?:[\\/~]|[A-Za-z]:)/.test(child) || /(?:^|[\\/])\.\.(?:[\\/]|$)/.test(child)))
+		{
+			show_form_error("fs", "하위 경로는 ..이나 드라이브 없이 상대 경로로 입력해 주세요.");
+			return;
+		}
+		delete state.errors.fs;
+		change_state(() =>
+		{
+			const existing = filesystem[path];
+			if (child && existing !== undefined && !is_table(existing))
+			{
+				set_path(state.files.codex.data, base.concat(path), Object.assign(Object.create(null), {".": existing}));
+			}
+			const target = child ? base.concat(path, child) : is_table(existing) ? base.concat(path, ".") : base.concat(path);
+			set_path(state.files.codex.data, target, access);
+			state.drafts.fs_path = "";
+			state.drafts.fs_child = "";
+		});
+	};
+	return create_group("codex_files", "프로필 " + name,
+		create_setting("codex", {path: ["permissions", name, "extends"], label: "바탕 프로필", help: "정하지 않은 항목은 이 프로필을 따름", options: BUILTIN_PROFILES.slice(0, 2)}),
+		create_setting("codex", {path: ["permissions", name, "network", "enabled"], label: "네트워크 접속", options: ON_OFF}),
+		create_setting("codex", {path: ["features", "network_proxy"], label: "네트워크 프록시", help: "도메인 규칙을 적용하려면 켜야 함", options: ON_OFF}),
+		entries.length ? h("div", {class: "scroll"}, h("table", null, h("thead", null, h("tr", null, h("th", null, "경로"), h("th", null, "권한"), h("th", null, ""))), h("tbody", null, entries.map((entry) => h("tr", null,
+			h("td", {class: "name"}, entry.label),
+			h("td", {class: "level"}, create_select("fs|" + entry.label, CODEX_ACCESS, entry.access, (value) => change_state(() => set_path(state.files.codex.data, entry.path, value)), {"aria-label": entry.label + " 권한"})),
+			h("td", null, h("button", {class: "plain", type: "button", "aria-label": entry.label + " 삭제", onclick: () => change_state(() => set_path(state.files.codex.data, entry.path, undefined))}, "삭제"))
+		))))) : h("div", {class: "empty"}, "등록된 경로가 없습니다."),
+		h("form", {onsubmit: add_entry, novalidate: ""},
+			h("label", {class: "grow"}, "경로", create_draft_input("fs_path", {placeholder: ":workspace_roots", list: "special_paths"})),
+			h("label", null, "하위 경로. 없으면 비움", create_draft_input("fs_child", {placeholder: "**/*.env"})),
+			h("label", null, "권한", create_draft_select("fs_access", CODEX_ACCESS, "deny")),
+			h("button", {type: "submit"}, "추가"),
+			h("datalist", {id: "special_paths"}, SPECIAL_PATHS.map((path) => h("option", {value: path}))),
+			create_error("fs")
+		)
+	);
+}
+
+function create_codex_tables()
+{
+	const data = state.files.codex.data;
+	const servers = is_table(data.mcp_servers) ? Object.keys(data.mcp_servers).filter((id) => is_table(data.mcp_servers[id])) : [];
+	const projects = is_table(data.projects) ? Object.keys(data.projects).filter((path) => is_table(data.projects[path])) : [];
+	const complex_rules = state.files.rules.data.filter((chunk) => chunk.kind === "rule" && !chunk.pattern.every((part) => typeof part === "string"));
+	const save = (path) => (value) => change_state(() => set_path(data, path, value));
+	return [
+		servers.length ? create_group("codex_mcp", "MCP 서버", h("div", {class: "scroll"}, h("table", null, h("thead", null, h("tr", null, h("th", null, "서버"), h("th", null, "사용"), h("th", null, "도구 승인"))), h("tbody", null, servers.map((id) => h("tr", null,
+			h("td", {class: "name"}, id),
+			h("td", {class: "level"}, create_select("mcp|e|" + id, [[undefined, "설정 안 함"]].concat(ON_OFF), data.mcp_servers[id].enabled, save(["mcp_servers", id, "enabled"]), {"aria-label": id + " 사용"})),
+			h("td", {class: "level"}, create_select("mcp|a|" + id, [[undefined, "설정 안 함"], ["auto", "자동"], ["prompt", "매번 확인"], ["writes", "쓰기만 확인"], ["approve", "모두 승인"]], data.mcp_servers[id].default_tools_approval_mode, save(["mcp_servers", id, "default_tools_approval_mode"]), {"aria-label": id + " 도구 승인"}))
+		)))))) : null,
+		projects.length ? create_group("codex_projects", "프로젝트 신뢰", h("div", {class: "scroll"}, h("table", null, h("thead", null, h("tr", null, h("th", null, "프로젝트"), h("th", null, "신뢰"), h("th", null, ""))), h("tbody", null, projects.map((path) => h("tr", null,
+			h("td", {class: "name"}, path),
+			h("td", {class: "level"}, create_select("project|" + path, [[undefined, "설정 안 함"], ["trusted", "신뢰함"], ["untrusted", "신뢰 안 함"]], data.projects[path].trust_level, save(["projects", path, "trust_level"]), {"aria-label": path + " 신뢰"})),
+			h("td", null, h("button", {class: "plain", type: "button", "aria-label": path + " 삭제", onclick: () => save(["projects", path])(undefined)}, "삭제"))
+		)))))) : null,
+		complex_rules.length ? create_group("codex_rules", "여러 명령을 묶은 규칙", h("div", {class: "scroll"}, h("table", null, h("tbody", null, complex_rules.map((rule, index) => h("tr", null,
+			h("td", {class: "name"}, rule.pattern.map((part) => Array.isArray(part) ? part.join("|") : part).join(" ")),
+			h("td", {class: "level"}, create_select("complex|" + index, DECISIONS, CODEX_DECISION_LEVELS[rule.decision], (value) => change_state(() =>
+			{
+				state.files.rules.data = state.files.rules.data.map((chunk) => chunk === rule || is_equal(chunk, rule) ? Object.assign({}, chunk, {decision: CODEX_DECISIONS[value], raw: null}) : chunk);
+			}), {"aria-label": "규칙 처리"})),
+			h("td", null, h("button", {class: "plain", type: "button", onclick: () => change_state(() =>
+			{
+				state.files.rules.data = state.files.rules.data.filter((chunk) => !is_equal(chunk, rule));
+			})}, "삭제"))
+		)))))) : null
+	];
+}
+
+function render_codex()
+{
+	return [
+		h("p", {class: "lead"}, "config.toml의 상세 설정입니다. 설정 안 함은 파일에 그 항목을 적지 않는다는 뜻입니다."),
+		create_codex_mode(),
+		create_profile_notice(),
+		create_codex_files(),
+		...create_codex_tables(),
+		create_setting_group("codex", CODEX_GENERAL)
+	];
+}
+
+function create_diff(before, after)
+{
+	const left = before.replace(/\r\n/g, "\n").split("\n");
+	const right = after.replace(/\r\n/g, "\n").split("\n");
+	let head = 0;
+	while (head < left.length && head < right.length && left[head] === right[head])
+	{
+		head += 1;
+	}
+	let tail = 0;
+	while (tail < left.length - head && tail < right.length - head && left[left.length - 1 - tail] === right[right.length - 1 - tail])
+	{
+		tail += 1;
+	}
+	const old_lines = left.slice(head, left.length - tail);
+	const new_lines = right.slice(head, right.length - tail);
+	const lines = left.slice(Math.max(0, head - 3), head).map((text) => ["same", text]);
+	if (old_lines.length * new_lines.length > MAX_DIFF_CELLS)
+	{
+		lines.push(...old_lines.map((text) => ["del", text]), ...new_lines.map((text) => ["add", text]));
+	}
+	else
+	{
+		lines.push(...compare_lines(old_lines, new_lines));
+	}
+	lines.push(...left.slice(left.length - tail, left.length - tail + 3).map((text) => ["same", text]));
+	return lines;
+}
+
+function compare_lines(left, right)
+{
+	const width = right.length + 1;
+	const table = new Uint32Array((left.length + 1) * width);
+	for (let row = left.length - 1; row >= 0; row -= 1)
+	{
+		for (let column = right.length - 1; column >= 0; column -= 1)
+		{
+			table[row * width + column] = left[row] === right[column] ? table[(row + 1) * width + column + 1] + 1 : Math.max(table[(row + 1) * width + column], table[row * width + column + 1]);
+		}
+	}
+	const result = [];
+	let row = 0;
+	let column = 0;
+	while (row < left.length || column < right.length)
+	{
+		if (row < left.length && column < right.length && left[row] === right[column])
+		{
+			result.push(["same", left[row]]);
+			row += 1;
+			column += 1;
+		}
+		else if (row < left.length && (column >= right.length || table[(row + 1) * width + column] >= table[row * width + column + 1]))
+		{
+			result.push(["del", left[row]]);
+			row += 1;
+		}
+		else
+		{
+			result.push(["add", right[column]]);
+			column += 1;
+		}
+	}
+	return result;
+}
+
+function get_target(kind)
+{
+	return kind === "claude" ? CLAUDE_TARGETS[state.scope] : FILE_INFO[kind].target;
+}
+
+function get_timestamp()
+{
+	const now = new Date();
+	const pad = (number) => String(number).padStart(2, "0");
+	return now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate()) + "-" + pad(now.getHours()) + pad(now.getMinutes()) + pad(now.getSeconds());
+}
+
+function download_output(kind, text)
+{
+	const stamp = get_timestamp();
+	const name = FILE_INFO[kind].stem + "-" + stamp + FILE_INFO[kind].extension;
+	const url = URL.createObjectURL(new Blob([text], {type: "application/octet-stream"}));
+	const link = h("a", {href: url, download: name});
+	document.body.append(link);
+	link.click();
+	link.remove();
+	setTimeout(() => URL.revokeObjectURL(url), 10000);
+	state.downloads[kind] = {name, stamp, text};
+	request_render();
+}
+
+function build_apply_command(kind, download)
+{
+	const target = get_target(kind);
+	return "$source = \"$HOME\\Downloads\\" + download.name + "\"; $target = \"" + target + "\"; if (-not (Test-Path -LiteralPath $source)) { throw \"다운로드한 파일을 찾을 수 없습니다: $source\" }; New-Item -ItemType Directory -Force -Path (Split-Path $target) | Out-Null; if (Test-Path -LiteralPath $target) { Copy-Item -LiteralPath $target -Destination \"$target.bak-" + download.stamp + "\" -ErrorAction Stop }; Copy-Item -LiteralPath $source -Destination $target -Force";
+}
+
+async function copy_text(text)
+{
+	try
+	{
+		await navigator.clipboard.writeText(text);
+		state.notice = "복사했습니다.";
+	}
+	catch (error)
+	{
+		state.notice = "복사하지 못했습니다. 글을 직접 선택해 복사해 주세요.";
+	}
+	request_render();
+}
+
+function apply_raw(kind, text)
+{
+	change_state(() =>
+	{
+		const file = state.files[kind];
+		const source = file.source_text.includes("\r\n") ? text.replace(/\r?\n/g, "\r\n") : text;
+		const data = parse_file(kind, source);
+		state.files[kind] = Object.assign({}, file, {source_text: source, source_data: data, data: clone_value(data)});
+		delete state.drafts.raw;
+	});
+}
+
+function render_output()
+{
+	const kind = state.output_kind;
+	const file = state.files[kind];
+	const tabs = h("div", {class: "tabs"}, Object.keys(FILE_INFO).map((name) => h("button", {type: "button", "data-key": "tab|" + name, "aria-pressed": String(name === kind), onclick: () =>
+	{
+		state.output_kind = name;
+		state.notice = "";
+		delete state.drafts.raw;
+		request_render();
+	}}, FILE_INFO[name].title + (is_changed(name) ? " · 변경됨" : ""))));
+	let output;
+	try
+	{
+		output = build_output(kind);
+	}
+	catch (error)
+	{
+		return [tabs, h("p", {class: "error"}, error.message)];
+	}
+	const problems = find_problems(kind);
+	const download = state.downloads[kind];
+	const raw = state.drafts.raw === undefined ? output : state.drafts.raw;
+	const apply_button = h("button", {type: "button", "data-key": "raw_apply", disabled: raw === output, onclick: () => apply_raw(kind, state.drafts.raw)}, "원문 반영");
+	const raw_area = h("textarea", {id: "raw_text", "data-key": "raw", spellcheck: "false", "aria-label": "원문", value: raw, oninput: (event) =>
+	{
+		state.drafts.raw = event.target.value;
+		apply_button.disabled = false;
+	}});
+	return [
+		tabs,
+		h("section", null,
+			h("h2", null, "내보내기"),
+			kind === "claude" ? h("div", {class: "actions"}, h("span", null, "적용 범위"), create_select("scope", CLAUDE_SCOPES, state.scope, (value) =>
+			{
+				state.scope = value;
+				request_render();
+			}, {"aria-label": "적용 범위"})) : null,
+			h("p", null, "적용 위치 " + get_target(kind) + (kind === "claude" && state.scope !== "user" ? ". 프로젝트 폴더에서 명령을 실행하세요." : "")),
+			h("div", {class: "actions"},
+				h("button", {type: "button", class: "primary", "data-key": "download", disabled: output === "", onclick: () => download_output(kind, output)}, "다운로드"),
+				h("button", {type: "button", "data-key": "copy", disabled: output === "", onclick: () => copy_text(output)}, "내용 복사")
+			),
+			download ? h("div", null,
+				h("p", {class: "lead"}, download.name + " 이름으로 다운로드를 시작했습니다. 저장이 끝난 뒤 아래 명령을 PowerShell에서 실행하면 기존 파일을 백업하고 적용합니다. 다운로드 폴더가 아닌 곳에 저장했다면 명령의 $source 경로를 고쳐 주세요. 적용 전에 Claude와 Codex를 닫고, 적용 후 새 세션을 여세요."),
+				h("pre", {class: "wrap", id: "apply_command"}, build_apply_command(kind, download)),
+				h("button", {type: "button", "data-key": "copy_command", onclick: () => copy_text(build_apply_command(kind, download))}, "명령 복사")
+			) : null
+		),
+		problems.length ? h("section", {id: "section_check"}, h("h2", null, "검사 결과 " + problems.length + "건"), h("ul", null, problems.map((problem) => h("li", null, problem)))) : null,
+		h("section", {id: "section_diff"},
+			h("h2", null, "바뀐 내용"),
+			output === file.loaded_text ? h("p", null, "불러온 파일과 같습니다.") : h("pre", null, create_diff(file.loaded_text, output).map(([type, text]) => h("div", {class: type}, ({add: "+ ", del: "- ", same: "  "})[type] + text)))
+		),
+		h("section", null,
+			h("h2", null, "원문"),
+			h("p", null, "직접 고친 뒤 원문 반영을 누르면 다른 화면에도 나타납니다."),
+			raw_area,
+			apply_button
+		)
+	];
+}
+
+let is_pointer_down = false;
+let is_render_pending = false;
+let is_render_queued = false;
+
+function request_render()
+{
+	is_render_pending = true;
+	if (is_pointer_down || is_render_queued)
+	{
+		return;
+	}
+	is_render_queued = true;
+	setTimeout(() =>
+	{
+		is_render_queued = false;
+		if (is_render_pending && !is_pointer_down)
+		{
+			render_app();
+		}
+	}, 0);
+}
+
+function render_app()
+{
+	is_render_pending = false;
+	const active = document.activeElement;
+	const active_key = active && active.dataset ? active.dataset.key : undefined;
+	const selection = active && typeof active.selectionStart === "number" ? [active.selectionStart, active.selectionEnd] : null;
+	const scroll = window.scrollY;
+	const changed = Object.keys(FILE_INFO).filter(is_changed);
+	const loaded = Object.keys(FILE_INFO).filter((kind) => state.files[kind].is_loaded);
+	document.getElementById("status").textContent = (loaded.length ? "불러온 파일 " + loaded.map((kind) => FILE_INFO[kind].title).join(", ") : "새 설정") + (changed.length ? " · 변경 " + changed.map((kind) => FILE_INFO[kind].title).join(", ") : "");
+	const notice = document.getElementById("notice");
+	notice.textContent = state.notice;
+	notice.className = state.notice && state.notice !== "복사했습니다." ? "error" : "";
+	document.getElementById("actions").replaceChildren(
+		h("button", {type: "button", "data-key": "undo", disabled: state.history.length === 0, onclick: undo_change}, "되돌리기"),
+		h("button", {type: "button", "data-key": "load", onclick: () => document.getElementById("picker").click()}, "불러오기"),
+		h("button", {type: "button", "data-key": "export", class: state.view === "output" ? "" : "primary", disabled: state.view === "output", onclick: () => show_view("output")}, "출력")
+	);
+	document.getElementById("nav").replaceChildren(...VIEWS.map(([id, label]) => h("button", {type: "button", "data-key": "nav|" + id, "aria-current": id === state.view ? "page" : null, onclick: () => show_view(id)}, label)));
+	const renderers = {common: render_common, claude: render_claude, codex: render_codex, output: render_output};
+	document.getElementById("main").replaceChildren(...renderers[state.view]().filter(Boolean));
+	window.scrollTo(0, scroll);
+	if (active_key !== undefined)
+	{
+		const target = Array.from(document.querySelectorAll("[data-key]")).find((element) => element.dataset.key === active_key);
+		if (target)
+		{
+			target.focus({preventScroll: true});
+			if (selection && typeof target.setSelectionRange === "function")
+			{
+				target.setSelectionRange(selection[0], selection[1]);
+			}
+		}
+	}
+}
+
+function show_view(id)
+{
+	state.view = id;
+	state.notice = "";
+	state.errors = Object.create(null);
+	delete state.drafts.raw;
+	render_app();
+	window.scrollTo(0, 0);
+}
+
+document.addEventListener("pointerdown", () =>
+{
+	is_pointer_down = true;
+}, true);
+
+for (const name of ["pointerup", "pointercancel", "dragend"])
+{
+	document.addEventListener(name, () =>
+	{
+		is_pointer_down = false;
+		if (is_render_pending)
+		{
+			request_render();
+		}
+	}, true);
+}
+
+window.addEventListener("blur", () =>
+{
+	is_pointer_down = false;
+});
+
+document.getElementById("picker").addEventListener("change", async (event) =>
+{
+	const files = Array.from(event.target.files);
+	event.target.value = "";
+	await load_files(files);
+});
+
+document.addEventListener("dragover", (event) =>
+{
+	if (Array.from(event.dataTransfer.types).includes("Files"))
+	{
+		event.preventDefault();
+		document.body.classList.add("dragging");
+	}
+});
+
+document.addEventListener("dragleave", (event) =>
+{
+	if (event.relatedTarget === null)
+	{
+		document.body.classList.remove("dragging");
+	}
+});
+
+document.addEventListener("drop", async (event) =>
+{
+	document.body.classList.remove("dragging");
+	if (event.dataTransfer.files.length > 0)
+	{
+		event.preventDefault();
+		await load_files(event.dataTransfer.files);
+	}
+});
+
+window.addEventListener("beforeunload", (event) =>
+{
+	if (Object.keys(FILE_INFO).some(is_changed))
+	{
+		event.preventDefault();
+	}
+});
+
+render_app();
+</script>
+</body>
+</html>
